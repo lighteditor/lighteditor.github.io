@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; font-src data:; style-src 'sha256-0+0FgTaQxYKOOWxKzBlQiQ5O1Q4uvwncfMfDqrd1Wgg='; script-src 'sha256-fM1zCM0MwVtUrqnYCQ0F7bARIF1YuYddspG1eW+t+lg='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; font-src data:; style-src 'sha256-6ChKL1RWlJUJOA2aCEPq7ownnehf8ZE8caRIyXcbi3Y='; script-src 'sha256-fM1zCM0MwVtUrqnYCQ0F7bARIF1YuYddspG1eW+t+lg='; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Simple Photo Editor"><meta name="format-detection" content="telephone=no"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="180x180" href="/app-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <title>Simple Photo Editor: private RAW editor in your browser</title>
 <meta name="description" content="Edit JPEG, PNG, WebP, TIFF and RAW photos in your browser. Crop, adjust color, retouch and export without uploading your photo.">
@@ -21,7 +21,7 @@ body{background:var(--bg);color:var(--text);font:17px/1.47 -apple-system,BlinkMa
 img{display:block;max-width:100%;height:auto}a{color:inherit}footer a{color:var(--link)}:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .w{max-width:1340px;margin:auto;padding-left:max(clamp(16px,6vw,96px),env(safe-area-inset-left));padding-right:max(clamp(16px,6vw,96px),env(safe-area-inset-right))}
 .skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;z-index:9;background:var(--surface-highest);color:var(--text);border:1px solid var(--outline-strong);border-radius:8px;padding:12px}
-header{position:sticky;top:0;z-index:5;background:var(--header-bg);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--outline)}
+header{position:sticky;top:0;z-index:5;background:var(--header-bg);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px)}
 nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px clamp(8px,4vw,64px);min-height:80px}
 .logo{margin-right:auto;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border-radius:22.37%;overflow:hidden}.logo img{width:40px;height:40px;display:block;border-radius:22.37%}
 .nl{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;white-space:pre;color:var(--muted);transition:color var(--t) var(--ease)}.nl:before{content:"(   "}.nl:after{content:"   )"}.nl:before,.nl:after{opacity:0;transition:opacity var(--t) var(--ease)}
