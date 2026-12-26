@@ -1,12 +1,35 @@
 # Simple Photo Editor
 
-[Remaining work](REMAINING.md) · [Verification report](VERIFICATION.md)
+[Remaining work](REMAINING.md) · [Verification report](VERIFICATION.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
 
-Install with `npm ci`, run `npm run dev` and open the Vite address. For a production build, use `npm run build` and `npm run preview`. Serve dist at the web root over HTTPS or localhost. The server must serve .wasm as application/wasm. Keep the LightCraft worker files, snippets, licences and notices together.
+Simple Photo Editor is a **client-side static web application** (React 19, TypeScript, Vite, WebGL, and the LightCraft 0.23.0 WebAssembly worker). There is **no backend server**; photos, edits, versions, and library metadata stay in the user's browser.
+
+Install with `npm ci`, run `npm run dev` and open the Vite address. For a production build, use `npm run build` and `npm run preview`. Serve `dist` at the web root over HTTPS or localhost. The server must serve `.wasm` as `application/wasm`. Keep the LightCraft worker files, snippets, licences and notices together.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  UI["React UI (src/components)"] --> Store["Zustand Stores (src/store)"]
+  UI --> Boundary["ErrorBoundary & ToastStack"]
+  Store --> Engine["Pure Engine Modules (src/engine)"]
+  Engine --> Worker["LightCraft WASM Worker (public/lightcraft)"]
+  Engine --> IDB["Browser IndexedDB (Library & Temp Originals)"]
+  Engine --> Face["@vladmandic/face-api (Lazy Chunk + public/models weights)"]
+  Engine --> Export["Encoders (JPEG/PNG/WebP/TIFF/PSD/DNG/HDR/PDF/ZIP)"]
+  CLI["Node CLI & MCP Server (scripts/)"] --> Engine
+```
+
+- **UI layer (`src/components/`, `src/components/library/`)**: Focused React modules (under 500 LOC) covering the develop panels, crop/text overlays, library inspector, batch bar, command palette, and export dialog, wrapped in `ErrorBoundary` with global error logging via `src/engine/logger.ts`.
+- **State (`src/store/`)**: Single non-destructive edit history and UI state managed with Zustand.
+- **Engine (`src/engine/`)**: Typed image processing, color management, geometry, EXIF/GPS catalog search, backup ZIP validation, input validation (`validate.ts`), structured logging (`logger.ts`), and lazy integrations.
+- **LightCraft WASM (`public/lightcraft/`)**: Pinned LightCraft 0.23.0 WebAssembly binary and generated `wasm-bindgen` glue code (`lightcraft_web.js`) run inside a Web Worker; upstream Rust source is linked under **Attribution** below.
+- **Face recognition (`src/engine/people.ts`)**: Imports `@vladmandic/face-api` dynamically from npm so Vite emits a lazy-loaded chunk; only the model weight manifests and `.bin` files live in `public/models/`.
+- **Offline automation (`scripts/`)**: `node scripts/cli.mjs` exposes offline CLI subcommands, and `node scripts/mcp-server.mjs` exposes a stdio MCP JSON-RPC server reusing the pure engine modules.
 
 ### Reproducible setup (Docker / Dev Container)
 
-- **Docker production server:** `docker compose up --build` serves the built app at `http://localhost:8080` using [`Dockerfile`](Dockerfile) and [`docker/nginx.conf`](docker/nginx.conf) (with `application/wasm`, Brotli `.wasm.br` negotiation, cache headers, and security headers). Enable the commented HSTS line in `docker/nginx.conf` only behind HTTPS where all subdomains support TLS.
+- **Docker production server:** `docker compose up --build` serves the built app at `http://localhost:8080` using [`Dockerfile`](Dockerfile) and [`docker/nginx.conf`](docker/nginx.conf) (with `application/wasm`, Brotli `.wasm.br` negotiation, cache headers, security headers, and a `/healthz` container health-check endpoint). Enable the commented HSTS line in `docker/nginx.conf` only behind HTTPS where all subdomains support TLS.
 - **Docker dev server:** `docker compose --profile dev up dev` starts Vite on `http://localhost:5173`.
 - **Dev Container:** Open the repository in VS Code / Codespaces to use [`.devcontainer/devcontainer.json`](.devcontainer/devcontainer.json) (Node 22, automatic `npm ci`, ESLint + Prettier extensions, forwarded ports `5173` and `4173`).
 - **Environment variables:** Copy [`.env.example`](.env.example) if you need to override `CHROME_CHANNEL` or `EDITOR_URL` for browser verification scripts.
@@ -45,6 +68,8 @@ Use Node 22.12 or newer, Chrome and OpenSSL. Available scripts:
 - `npm run check` — full pipeline: lint, format check, typecheck, unit tests, mutation tests, production build, local TLS/Brotli header verification, render checks, browser/axe/CSP checks, and end-to-end workflow tests.
 
 GitHub Actions (`.github/workflows/ci.yml`) runs `npm audit --audit-level=high`, lint, format check, typecheck, coverage, mutation tests, build, and HTTPS header verification on every push and pull request. Dependabot (`.github/dependabot.yml`) checks npm and GitHub Actions weekly.
+
+GitHub Pages deployment is automated via `.github/workflows/pages.yml`, which builds `dist/` from source on pushes to `main` and deploys it with `actions/deploy-pages` (no compiled build artifacts need to be committed to `main`). Note that GitHub Pages does not apply `_headers`; use Docker/nginx or a host that honors `_headers` when enforcing custom CSP/COOP/CORP headers on all responses.
 
 Use `npm run preview` after building, then `node tests/measure.mjs` in a second terminal for desktop and throttled mobile traces. Set `EDITOR_URL` (see [`.env.example`](.env.example)) to override the preview address.
 
