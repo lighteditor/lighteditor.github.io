@@ -7,9 +7,10 @@ async function init() {
   };
   await tf.setBackend('cpu');
   await tf.ready();
+  const base = import.meta.env.BASE_URL ?? '/';
   await Promise.all(
     [api.nets.tinyFaceDetector, api.nets.faceLandmark68TinyNet, api.nets.faceRecognitionNet].map(
-      (n) => n.loadFromUri('/models'),
+      (n) => n.loadFromUri(`${base}models`),
     ),
   );
   return api;
