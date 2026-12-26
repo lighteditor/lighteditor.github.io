@@ -9,6 +9,7 @@ import { ChevronsLeftRight, ImagePlus } from 'lucide-react';
 import { CropOverlay } from './CropOverlay';
 import { TextOverlay } from './TextOverlay';
 import { useEditorStore } from '../store/useEditorStore';
+import { useCustomFontStore } from '../engine/customFonts';
 import { renderPhoto } from '../engine/renderer';
 import { drawOrientedFrame, getCroppedSize, getRotatedSize } from '../engine/geometry';
 
@@ -40,6 +41,7 @@ export function CanvasStage({ onOpenPhoto, split }: CanvasStageProps) {
   const selectText = useEditorStore((s) => s.selectText);
   const updateText = useEditorStore((s) => s.updateText);
   const commitTextChange = useEditorStore((s) => s.commitTextChange);
+  const fontsVersion = useCustomFontStore((s) => s.version);
 
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -180,6 +182,7 @@ export function CanvasStage({ onOpenPhoto, split }: CanvasStageProps) {
     isCropMode,
     cropDraft,
     comparing,
+    fontsVersion,
   ]);
   useEffect(() => {
     const overlay = warning.current,
