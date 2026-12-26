@@ -8,7 +8,9 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { createLogger } from './engine/logger';
+import { initTheme } from './engine/theme';
 
+initTheme();
 const log = createLogger('app');
 
 window.addEventListener('error', (event) => {
