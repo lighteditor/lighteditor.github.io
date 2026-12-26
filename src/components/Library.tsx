@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { X, Images } from 'lucide-react';
 import { labels, metadata, searchPhotos, sortPhotos } from '../engine/catalog';
 import { distance, type Position } from '../engine/location';
@@ -7,7 +7,7 @@ import type { PrintFillMode, PrintOrientation, PrintStyle } from '../engine/prin
 import type { FolderWatcher } from '../engine/watchedFolder';
 import type { SyncGroupKey } from '../engine/enhance';
 import { useEditorStore as store } from '../store/useEditorStore';
-import { createDefaultEditState } from '../types/editor';
+import { createDefaultEditState, isDefaultEditState } from '../types/editor';
 import { loadPhotoFile } from '../engine/imageLoader';
 import { randomUuid } from '../engine/validate';
 import {
@@ -72,7 +72,8 @@ export function Library({ close }: { close: () => void }) {
   const importRef = useRef<HTMLInputElement>(null);
   const restoreRef = useRef<HTMLInputElement>(null);
   const gpxRef = useRef<HTMLInputElement>(null);
-  const { meta, showToast } = store();
+  const meta = store((s) => s.meta);
+  const showToast = store((s) => s.showToast);
   useEffect(() => {
     const node = dialog.current!;
     node.showModal();
@@ -84,29 +85,33 @@ export function Library({ close }: { close: () => void }) {
       node.close();
     };
   }, []);
-  const matchesQuery = searchPhotos(query);
-  const defaultStateJson = JSON.stringify(createDefaultEditState());
-  const filtered = items
-    .filter((e) => {
-      if (!!e.deleted !== trash) return false;
-      if (near && !(e.point && distance(e.point, near) <= 25)) return false;
-      if (e.rating < rank) return false;
-      if (album && !(e.album === album || e.album.startsWith(album + '/'))) return false;
-      if (!trash && smartView !== 'all') {
-        if (smartView === 'picks' && e.flag !== 'Pick') return false;
-        if (smartView === 'rejected' && e.flag !== 'Reject') return false;
-        if (smartView === 'unrated' && e.rating !== 0) return false;
-        if (smartView === 'five' && e.rating !== 5) return false;
-        if (smartView === 'edited' && JSON.stringify(e.edits) === defaultStateJson) return false;
-        if (smartView === 'gps' && !e.point) return false;
-      }
-      return matchesQuery(e);
-    })
-    .sort(sortPhotos(sort));
-  const stackCounts = new Map<string, number>();
-  for (const e of filtered) {
-    if (e.stackId) stackCounts.set(e.stackId, (stackCounts.get(e.stackId) ?? 0) + 1);
-  }
+  const filtered = useMemo(() => {
+    const matchesQuery = searchPhotos(query);
+    return items
+      .filter((e) => {
+        if (!!e.deleted !== trash) return false;
+        if (near && !(e.point && distance(e.point, near) <= 25)) return false;
+        if (e.rating < rank) return false;
+        if (album && !(e.album === album || e.album.startsWith(album + '/'))) return false;
+        if (!trash && smartView !== 'all') {
+          if (smartView === 'picks' && e.flag !== 'Pick') return false;
+          if (smartView === 'rejected' && e.flag !== 'Reject') return false;
+          if (smartView === 'unrated' && e.rating !== 0) return false;
+          if (smartView === 'five' && e.rating !== 5) return false;
+          if (smartView === 'edited' && isDefaultEditState(e.edits)) return false;
+          if (smartView === 'gps' && !e.point) return false;
+        }
+        return matchesQuery(e);
+      })
+      .sort(sortPhotos(sort));
+  }, [items, trash, near, rank, album, smartView, query, sort]);
+  const stackCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const e of filtered) {
+      if (e.stackId) counts.set(e.stackId, (counts.get(e.stackId) ?? 0) + 1);
+    }
+    return counts;
+  }, [filtered]);
   const selectedEntries = filtered.filter((e) => marked.includes(e.id));
   const item = filtered.find((e) => e.id === selected) ?? filtered[0];
   const [urlState, setUrlState] = useState<{ key: string; url: string }>({ key: '', url: '' });
@@ -122,12 +127,7 @@ export function Library({ close }: { close: () => void }) {
         if (alive) setUrlState({ key, url: u });
       });
     }
-    if (
-      slide ||
-      item.edits.filter ||
-      Object.keys(item.edits.develop).length ||
-      JSON.stringify(item.edits) !== JSON.stringify(createDefaultEditState())
-    )
+    if (slide || !isDefaultEditState(item.edits))
       void renderEntry(item, slide ? 1280 : 360)
         .then((c) => {
           if (alive) setUrlState({ key, url: c.toDataURL() });

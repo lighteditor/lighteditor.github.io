@@ -1,6 +1,8 @@
 import { expand, type Settings } from './develop';
 import specs from '../data/controls.json';
 import type { EditState } from '../types/editor';
+const SPEC_BY_PATH = new Map(specs.map((s) => [s.path, s]));
+
 export function flatten(obj: Settings, prefix = ''): Settings {
   const result: Settings = {};
   for (const [k, v] of Object.entries(obj)) {
@@ -218,7 +220,7 @@ export function fromXmpDetailed(text: string): PresetImportReport {
         continue;
       }
       const key = fields[ln];
-      const spec = specs.find((s) => s.path === key);
+      const spec = key ? SPEC_BY_PATH.get(key) : undefined;
       if (spec && node.textContent?.trim() && Number.isFinite(Number(node.textContent))) {
         settings[key] = Math.max(spec.min, Math.min(spec.max, Number(node.textContent)));
       } else if (
@@ -389,7 +391,7 @@ function within(x: unknown, min: number, max: number): x is number {
 export function checked(d: Settings) {
   if (!record(d)) invalid();
   for (const [key, v] of Object.entries(d)) {
-    const spec = specs.find((s) => s.path === key);
+    const spec = SPEC_BY_PATH.get(key);
     if (spec) {
       if (!within(v, spec.min, spec.max)) invalid();
       continue;
