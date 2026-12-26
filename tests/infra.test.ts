@@ -109,6 +109,33 @@ test('validate helpers enforce types, bounds, control chars, and safe JSON/IDs',
 
   assert.equal(validateEnum('png', ['png', 'jpeg']), true);
   assert.equal(validateEnum('bmp', ['png', 'jpeg']), false);
+
+  const nonString = parseJsonSafely(42 as unknown as string);
+  assert.equal(nonString.ok, false);
+});
+
+test('logger writes to console when no custom sink is set and serializes non-Error values', () => {
+  clearLogEntries();
+  setLogSink(null);
+  setLogLevel('warn');
+  const origWarn = console.warn;
+  const origError = console.error;
+  const calls: unknown[][] = [];
+  console.warn = (...args: unknown[]) => calls.push(args);
+  console.error = (...args: unknown[]) => calls.push(args);
+  try {
+    const log = createLogger('console-test');
+    log.warn('plain warning');
+    log.error('with context', { detail: 'x' });
+    assert.equal(calls.length, 2);
+    assert.equal(calls[0][0], '[console-test] plain warning');
+    assert.equal(calls[1][0], '[console-test] with context');
+    assert.deepEqual(calls[1][1], { detail: 'x' });
+  } finally {
+    console.warn = origWarn;
+    console.error = origError;
+    clearLogEntries();
+  }
 });
 
 test('randomUuid produces valid v4 UUIDs with and without crypto.randomUUID', () => {

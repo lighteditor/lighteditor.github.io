@@ -9,7 +9,7 @@ import {
 } from '../src/engine/geometry.ts';
 import { cameraSize } from '../src/engine/dimensions.ts';
 import { labels, searchPhotos, sortPhotos, type Info } from '../src/engine/catalog.ts';
-import { distance } from '../src/engine/location.ts';
+import { distance, position } from '../src/engine/location.ts';
 
 function makeLittleEndianTiff(width: number, height: number): Uint8Array {
   const buf = new Uint8Array(8 + 2 + 2 * 12 + 4);
@@ -110,11 +110,25 @@ test('catalog sort modes and structured search handle edge cases', () => {
   assert.equal([...items].sort(sortPhotos('Shuffle')).length, 2);
 
   assert.equal(items.filter(searchPhotos('rating:>=4')).length, 1);
+  assert.equal(items.filter(searchPhotos('rating:<=3')).length, 1);
+  assert.equal(items.filter(searchPhotos('rating:<5')).length, 1);
+  assert.equal(items.filter(searchPhotos('rating:>4')).length, 1);
+  assert.equal(items.filter(searchPhotos('rating:=3')).length, 1);
+  assert.equal(items.filter(searchPhotos('rating:5')).length, 1);
+  assert.equal(items.filter(searchPhotos('iso:>400')).length, 0);
+  assert.equal(items.filter(searchPhotos('rating:notanumber')).length, 0);
   assert.equal(items.filter(searchPhotos('flag:pick keyword:sea')).length, 1);
+  assert.equal(items.filter(searchPhotos('unknown:value')).length, 0);
+  assert.equal(items.filter(searchPhotos('')).length, 2);
   assert.equal(items.filter(searchPhotos('missingterm')).length, 0);
 });
 
-test('location distance returns 0 for identical points and rejects NaN coords', () => {
+test('location position parses decimal bounds and distance handles coordinates', () => {
+  assert.deepEqual(position('37.7749', '-122.4194'), { lat: 37.7749, lon: -122.4194 });
+  assert.deepEqual(position(' -90 ', ' +180 '), { lat: -90, lon: 180 });
+  assert.throws(() => position('91', '0'), /Latitude must/);
+  assert.throws(() => position('0', '-181'), /Latitude must/);
+  assert.throws(() => position('abc', '0'), /Latitude must/);
   assert.equal(distance({ lat: 37.7749, lon: -122.4194 }, { lat: 37.7749, lon: -122.4194 }), 0);
   assert.ok(distance({ lat: 0, lon: 0 }, { lat: 0, lon: 1 }) > 110);
 });
