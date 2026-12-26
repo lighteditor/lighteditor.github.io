@@ -51,7 +51,7 @@ try {
   await p.waitForSelector('.empty-state');
   assert.equal(
     await p.evaluate(() =>
-      performance.getEntriesByType('resource').some((x) => /wasm|models|jspdf/.test(x.name)),
+      performance.getEntriesByType('resource').some((x) => /wasm|models|face-api|jspdf/.test(x.name)),
     ),
     false,
   );

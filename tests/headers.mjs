@@ -1,6 +1,6 @@
 import { preview } from 'vite';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { request } from 'node:https';
 import assert from 'node:assert/strict';
 const dir = mkdtempSync('.tls-');
@@ -29,12 +29,15 @@ try {
   server = await preview({
     preview: { port: 0, host: 'localhost', https: { key: readFileSync(dir + '/key'), cert } },
   });
+  const lazyAssets = readdirSync('dist/assets')
+    .filter((f) => /^face-api.*\.js$/.test(f))
+    .map((f) => '/assets/' + f);
   const paths = [
     '/',
     ...Array.from(readFileSync('dist/index.html', 'utf8').matchAll(/"(\/assets\/[^"]+)"/g), (m) => m[1]),
+    ...lazyAssets,
     '/lightcraft/worker.js',
     '/lightcraft/lightcraft_web_bg.wasm',
-    '/models/face-api.esm.js',
   ];
   for (const path of paths) {
     const r = await new Promise((resolve, reject) =>

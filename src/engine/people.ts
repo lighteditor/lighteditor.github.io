@@ -1,7 +1,6 @@
 import { loadPhotoFile } from './imageLoader';
 async function init() {
-  const url = '/models/face-api.esm.js';
-  const api: typeof import('@vladmandic/face-api') = await import(/* @vite-ignore */ url);
+  const api = await import('@vladmandic/face-api');
   const tf = api.tf as unknown as {
     setBackend: (s: string) => Promise<boolean>;
     ready: () => Promise<void>;
