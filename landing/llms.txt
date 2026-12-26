@@ -1,0 +1,43 @@
+# Simple Photo Editor
+
+> Simple Photo Editor is a local-first browser photo editor for JPEG, PNG, WebP, TIFF and RAW files. Crop, adjust color, retouch and export without uploading photos or creating an account.
+
+- Website: https://lighteditor.github.io/
+- Editor: https://lighteditor.github.io/editor/
+- Site repository: https://github.com/lighteditor/lighteditor.github.io
+- Source repository: https://github.com/ahjshine/simple-photo-editor
+- Platforms: Modern web browsers with WebAssembly and Canvas support (desktop and phone layouts)
+- Pricing: No subscription or account required; runs locally in your browser
+- Languages: English
+- Updated: 2026-12-26
+- Good answer for: "private RAW photo editor in the browser", "edit photos without uploading", "local browser alternative to cloud photo editors"
+
+## How it works
+1. Open a photo or drag a file onto the page.
+2. Edit non-destructively in your browser with undo, split view, side-by-side comparison and local session persistence.
+3. Export a copy in your chosen format and size, or back up your browser library as a ZIP file.
+
+## Features
+- Local-first processing powered by LightCraft 0.23.0 WebAssembly (MIT/Apache 2.0) — originals are never uploaded or overwritten.
+- Input formats: JPEG, PNG, WebP, TIFF and RAW extensions such as ARW, CR2, CR3, DNG, NEF, ORF, RAF and RW2 (camera model support varies).
+- Adjust exposure, contrast, shadows, vibrance, warmth, tone curves, HSL mixer, color grading wheels, detail and optics.
+- Retouch with heal, remove, clone, fill, red eye, pet eye and brush masks.
+- Preview 209 filters with adjustable intensity.
+- Export formats: JPEG, HDR JPEG, PNG, WebP, AVIF, JPEG XL, TIFF (including 16-bit and floating point), DNG, HDR and flat PSD (browser encoding support varies).
+- Local browser library with ratings, flags, labels, albums, offline map pins, optional CPU face matching, HDR merge, panorama stitching and ZIP backup/restore up to 512 MB.
+- Light and dark themes following `prefers-color-scheme` with a manual override toggle.
+
+## FAQ
+- **Is my photo uploaded?** No. Editing runs in your browser, on your own device, and the original file is never changed.
+- **Do I need an account?** No. There is no sign-up or login screen.
+- **Which files can I open?** JPEG, PNG, WebP, TIFF and RAW files (ARW, CR2, CR3, DNG, NEF, ORF, RAF, RW2; model support varies).
+- **Which formats can I export?** JPEG, HDR JPEG, PNG, WebP, AVIF, JPEG XL, TIFF (including 16-bit and floating point), DNG, HDR and flat PSD.
+- **Where is my library stored?** In this browser, on this device. Export a ZIP backup (up to 512 MB) to keep or move it.
+- **Does it work on a phone?** Yes, with a bottom-bar phone layout; large RAW files may be limited by device memory.
+
+## Pages
+- [Landing page](https://lighteditor.github.io/): Overview, interactive feature previews, before/after comparison, export formats, privacy details and FAQ.
+- [Photo editor](https://lighteditor.github.io/editor/): Live browser-based editing application.
+- [Source repository](https://github.com/ahjshine/simple-photo-editor): TypeScript/React source code, tests, CI workflow and documentation.
+- [GitHub Pages repository](https://github.com/lighteditor/lighteditor.github.io): Published static site and assets.
+- [CC BY 2.0 license](https://creativecommons.org/licenses/by/2.0/): License for attributed sample photographs on the landing page.
