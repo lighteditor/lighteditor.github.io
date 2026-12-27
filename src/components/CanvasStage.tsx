@@ -5,7 +5,9 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 're
 const Drawing = React.lazy(async () => ({
   default: (await import('./Local')).Drawing,
 }));
-import { ChevronsLeftRight, ImagePlus } from 'lucide-react';
+import { ChevronsLeftRight } from 'lucide-react';
+import { CanvasEmptyState } from './canvasHelpers';
+import { usePinchZoom } from './usePinchZoom';
 import { CropOverlay } from './CropOverlay';
 import { TextOverlay } from './TextOverlay';
 import { useEditorStore } from '../store/useEditorStore';
@@ -50,43 +52,7 @@ export function CanvasStage({ onOpenPhoto, split }: CanvasStageProps) {
   const [viewportSize, setViewportSize] = useState({ width: 640, height: 480 });
   const [dragActive, setDragActive] = useState(false);
 
-  useEffect(() => {
-    const viewport = viewportRef.current!;
-    let initial = 0,
-      scale = 1;
-    function distance(e: TouchEvent) {
-      return Math.hypot(
-        e.touches[0].clientX - e.touches[1].clientX,
-        e.touches[0].clientY - e.touches[1].clientY,
-      );
-    }
-    function start(e: TouchEvent) {
-      if (e.touches.length !== 2) return;
-      initial = distance(e);
-      const current = useEditorStore.getState().zoom;
-      scale = current === 'fit' ? 1 : current;
-    }
-    function move(e: TouchEvent) {
-      if (!initial || e.touches.length !== 2) return;
-      e.preventDefault();
-      useEditorStore
-        .getState()
-        .setZoom(Math.min(3, Math.max(0.25, (scale * distance(e)) / initial)));
-    }
-    function end() {
-      initial = 0;
-    }
-    viewport.addEventListener('touchstart', start);
-    viewport.addEventListener('touchmove', move, { passive: false });
-    viewport.addEventListener('touchend', end);
-    viewport.addEventListener('touchcancel', end);
-    return () => {
-      viewport.removeEventListener('touchstart', start);
-      viewport.removeEventListener('touchmove', move);
-      viewport.removeEventListener('touchend', end);
-      viewport.removeEventListener('touchcancel', end);
-    };
-  }, []);
+  usePinchZoom(viewportRef);
   // Track viewport size for Fit zoom calculation
   useLayoutEffect(() => {
     const el = viewportRef.current;
@@ -311,27 +277,11 @@ export function CanvasStage({ onOpenPhoto, split }: CanvasStageProps) {
       )}
       <div className="canvas-viewport" ref={viewportRef}>
         {!meta ? (
-          <div className="empty-state">
-            <div className="empty-icon" aria-hidden="true">
-              <ImagePlus size={24} strokeWidth={1.75} />
-            </div>
-            <h2 className="empty-title">Drop a photo here</h2>
-            <button type="button" className="btn-primary" onClick={onOpenPhoto}>
-              Open photo
-            </button>
-            <button
-              type="button"
-              className="btn-secondary"
-              onClick={openSample}
-              disabled={!!loadingText}
-            >
-              Try a sample photo
-            </button>
-            <p className="empty-hint">
-              JPEG, PNG, WebP, TIFF or supported RAW. This browser remembers your last photo. Use
-              Close photo to clear it.
-            </p>
-          </div>
+          <CanvasEmptyState
+            onOpenPhoto={onOpenPhoto}
+            onOpenSample={openSample}
+            disabled={!!loadingText}
+          />
         ) : (
           <div className={`side-wrap${sideBySide && !comparing && !isCropMode ? ' active' : ''}`}>
             {sideBySide && !comparing && !isCropMode && (

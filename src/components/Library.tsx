@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { X, Images } from 'lucide-react';
-import { labels, metadata, searchPhotos, sortPhotos } from '../engine/catalog';
-import { distance, type Position } from '../engine/location';
-import { renderEntry, type PanoramaProjection } from '../engine/collection';
+import { metadata } from '../engine/catalog';
+import { type Position } from '../engine/location';
+import { type PanoramaProjection } from '../engine/collection';
 import type { PrintFillMode, PrintOrientation, PrintStyle } from '../engine/printLayout';
 import type { FolderWatcher } from '../engine/watchedFolder';
 import type { SyncGroupKey } from '../engine/enhance';
 import { saveCurrentSession, useEditorStore as store } from '../store/useEditorStore';
-import { createDefaultEditState, isDefaultEditState } from '../types/editor';
+import { createDefaultEditState } from '../types/editor';
 import { loadPhotoFile } from '../engine/imageLoader';
 import { randomUuid } from '../engine/validate';
 import {
@@ -24,6 +24,12 @@ import { Versions } from './library/Versions';
 import { LibraryToolbar } from './library/LibraryToolbar';
 import { LibraryBatchBar } from './library/LibraryBatchBar';
 import { LibraryInspector } from './library/LibraryInspector';
+import { LibraryGrid } from './library/LibraryGrid';
+import {
+  filterAndSortLibrary,
+  handleLibraryShortcut,
+  useLibraryPreviewUrl,
+} from './library/libraryHelpers';
 import { runLibraryAction } from './library/runLibraryAction';
 
 export { Versions };
@@ -87,61 +93,22 @@ export function Library({ close }: { close: () => void }) {
       node.close();
     };
   }, []);
-  const filtered = useMemo(() => {
-    const matchesQuery = searchPhotos(query);
-    return items
-      .filter((e) => {
-        if (!!e.deleted !== trash) return false;
-        if (near && !(e.point && distance(e.point, near) <= 25)) return false;
-        if (e.rating < rank) return false;
-        if (album && !(e.album === album || e.album.startsWith(album + '/'))) return false;
-        if (!trash && smartView !== 'all') {
-          if (smartView === 'picks' && e.flag !== 'Pick') return false;
-          if (smartView === 'rejected' && e.flag !== 'Reject') return false;
-          if (smartView === 'unrated' && e.rating !== 0) return false;
-          if (smartView === 'five' && e.rating !== 5) return false;
-          if (smartView === 'edited' && isDefaultEditState(e.edits)) return false;
-          if (smartView === 'gps' && !e.point) return false;
-        }
-        return matchesQuery(e);
-      })
-      .sort(sortPhotos(sort));
-  }, [items, trash, near, rank, album, smartView, query, sort]);
-  const stackCounts = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const e of filtered) {
-      if (e.stackId) counts.set(e.stackId, (counts.get(e.stackId) ?? 0) + 1);
-    }
-    return counts;
-  }, [filtered]);
+  const { filtered, stackCounts } = useMemo(
+    () =>
+      filterAndSortLibrary(items, {
+        trash,
+        near,
+        rank,
+        album,
+        smartView,
+        query,
+        sort,
+      }),
+    [items, trash, near, rank, album, smartView, query, sort],
+  );
   const selectedEntries = filtered.filter((e) => marked.includes(e.id));
   const item = filtered.find((e) => e.id === selected) ?? filtered[0];
-  const [urlState, setUrlState] = useState<{ key: string; url: string }>({ key: '', url: '' });
-  const itemKey = item ? `${item.id}:${slide}` : '';
-  const url = item && urlState.key === itemKey ? urlState.url : (item?.thumb ?? '');
-  useEffect(() => {
-    if (!item) return;
-    let alive = true;
-    const key = `${item.id}:${slide}`;
-    const u = URL.createObjectURL(item.file);
-    if (slide) {
-      queueMicrotask(() => {
-        if (alive) setUrlState({ key, url: u });
-      });
-    }
-    if (slide || !isDefaultEditState(item.edits))
-      void renderEntry(item, slide ? 1280 : 360)
-        .then((c) => {
-          if (alive) setUrlState({ key, url: c.toDataURL() });
-        })
-        .catch(() => {
-          if (alive) setUrlState({ key, url: item.thumb });
-        });
-    return () => {
-      alive = false;
-      URL.revokeObjectURL(u);
-    };
-  }, [item, slide]);
+  const url = useLibraryPreviewUrl(item, slide);
   useEffect(() => {
     if (!slide || !item) return;
     const id = setTimeout(
@@ -258,43 +225,19 @@ export function Library({ close }: { close: () => void }) {
       className="gallery"
       aria-label="Photo library"
       role="dialog"
-      onKeyDown={(e) => {
-        if (
-          !item ||
-          trash ||
-          busy ||
-          pair.length ||
-          slide ||
-          e.altKey ||
-          e.ctrlKey ||
-          e.metaKey ||
-          (e.target as Element).matches('input,select,textarea')
-        )
-          return;
-        const key = e.key.toLowerCase();
-        const advanceNext = () => {
-          if (!autoAdvance || filtered.length < 2) return;
-          const idx = filtered.indexOf(item);
-          if (idx >= 0 && idx < filtered.length - 1) select(filtered[idx + 1].id);
-        };
-        if (/^[0-5]$/.test(key)) {
-          update({ rating: +key });
-          advanceNext();
-        } else if (/^[6-9]$/.test(key))
-          update({ label: item.label === labels[+key - 5] ? 'None' : labels[+key - 5] });
-        else if (['p', 'u', 'x'].includes(key)) {
-          update({ flag: key === 'p' ? 'Pick' : key === 'x' ? 'Reject' : 'None' });
-          if (key === 'p' || key === 'x') advanceNext();
-        } else if (key === 'arrowleft' || key === 'arrowright') {
-          e.preventDefault();
-          select(
-            filtered[
-              (filtered.indexOf(item) + (key === 'arrowleft' ? -1 : 1) + filtered.length) %
-                filtered.length
-            ].id,
-          );
-        }
-      }}
+      onKeyDown={(e) =>
+        handleLibraryShortcut(e, {
+          item,
+          filtered,
+          trash,
+          busy,
+          comparing: pair.length > 0,
+          slide,
+          autoAdvance,
+          update,
+          select,
+        })
+      }
       onCancel={(e) => {
         e.preventDefault();
         if (pair.length) compare([]);
@@ -409,55 +352,17 @@ export function Library({ close }: { close: () => void }) {
         </div>
       )}
       <div className="library-body">
-        <div className="photos">
-          {filtered.map((e) => (
-            <div className="photo-cell" key={e.id}>
-              <input
-                type="checkbox"
-                aria-label={'Select ' + e.file.name}
-                checked={marked.includes(e.id)}
-                onChange={(ev) =>
-                  mark(ev.target.checked ? [...marked, e.id] : marked.filter((id) => id !== e.id))
-                }
-              />
-              <button
-                aria-pressed={e === item}
-                onClick={() => select(e.id)}
-                disabled={busy}
-                onDoubleClick={() => void open(e)}
-              >
-                <img loading="lazy" src={e.thumb} alt="" />
-                {e.stackId && (stackCounts.get(e.stackId) ?? 0) > 1 && (
-                  <span className="stack-badge" title="Photo stack">
-                    Stack · {stackCounts.get(e.stackId)}
-                  </span>
-                )}
-                <span>{e.title || e.file.name}</span>
-                <small>
-                  {e.label && e.label !== 'None' && (
-                    <span
-                      aria-label={e.label}
-                      className="color-dot"
-                      style={{
-                        background: ['', '#ce4141', '#d8a109', '#138755', '#2563eb', '#8044ad'][
-                          labels.indexOf(e.label)
-                        ],
-                      }}
-                    />
-                  )}
-                  {'★'.repeat(e.rating)} {e.flag === 'None' ? '' : e.flag}
-                </small>
-              </button>
-            </div>
-          ))}
-          {!item && (
-            <p>
-              {items.length
-                ? 'No matches.'
-                : 'Import photos or save the current photo to this browser. Keep your originals.'}
-            </p>
-          )}
-        </div>
+        <LibraryGrid
+          filtered={filtered}
+          item={item}
+          itemsCount={items.length}
+          marked={marked}
+          stackCounts={stackCounts}
+          busy={busy}
+          onMark={mark}
+          onSelect={select}
+          onOpen={open}
+        />
         {item && (
           <LibraryInspector
             item={item}
