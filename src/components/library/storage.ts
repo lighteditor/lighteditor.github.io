@@ -5,7 +5,7 @@ import type { SyncGroupKey } from '../../engine/enhance';
 import { isQuotaError } from '../../engine/backup';
 import { createLogger } from '../../engine/logger';
 import { randomUuid } from '../../engine/validate';
-import { useEditorStore as store } from '../../store/useEditorStore';
+import { saveCurrentSession, useEditorStore as store } from '../../store/useEditorStore';
 import { cloneEditState, type EditState } from '../../types/editor';
 
 const log = createLogger('library');
@@ -50,7 +50,14 @@ export const setCopiedSettings = (s?: EditState) => {
   settings = s;
 };
 export const known = new WeakMap<Blob, string>();
-export function storage(entry?: Entry | string, refresh = true): Promise<Entry[]> {
+// Apply metadata changes to the latest stored row, including edits from another tab.
+export function patchEntry(id: string, changes: Partial<Entry>) {
+  return storage({ key: id, changes }, false);
+}
+export function storage(
+  entry?: Entry | string | Entry[] | { key: string; changes: Partial<Entry> },
+  refresh = true,
+): Promise<Entry[]> {
   return new Promise((resolve, reject) => {
     const r = indexedDB.open('photo-library-v1', 1);
     r.onupgradeneeded = () => r.result.createObjectStore('photos', { keyPath: 'id' });
@@ -59,15 +66,30 @@ export function storage(entry?: Entry | string, refresh = true): Promise<Entry[]
       const t = r.result.transaction('photos', entry ? 'readwrite' : 'readonly');
       const files = t.objectStore('photos');
       if (typeof entry === 'string') files.delete(entry);
-      else if (entry) files.put(entry);
+      else if (Array.isArray(entry)) {
+        // A restore either commits as a whole or leaves the existing library intact.
+        try {
+          for (const item of entry) files.add(item);
+        } catch (err) {
+          t.abort();
+          r.result.close();
+          reject(err);
+          return;
+        }
+      } else if (entry && 'changes' in entry) {
+        const read = files.get(entry.key);
+        read.onsuccess = () => {
+          if (!read.result) {
+            t.abort();
+            return;
+          }
+          files.put({ ...read.result, ...entry.changes, id: entry.key });
+        };
+      } else if (entry) files.put(entry);
       const all = refresh ? files.getAll() : null;
       t.oncomplete = () => {
         r.result.close();
         resolve(all?.result ?? []);
-      };
-      t.onerror = () => {
-        r.result.close();
-        reject(t.error);
       };
       t.onabort = () => {
         r.result.close();
@@ -114,7 +136,9 @@ export async function keepCurrent(version?: string) {
   if (version) next.versions.push({ name: version, state: item.edits });
   await storage(next, false);
   const s = store.getState();
-  if (s.meta && known.get(s.photoBlob!) === item.id)
+  if (s.meta && known.get(s.photoBlob!) === item.id) {
     store.setState({ meta: { ...s.meta, libraryId: item.id } });
+    saveCurrentSession();
+  }
   return next;
 }

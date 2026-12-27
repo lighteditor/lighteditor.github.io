@@ -1,5 +1,9 @@
 # Simple Photo Editor
 
+[Live editor](https://lighteditor.github.io/editor/) · [Try the sample](https://lighteditor.github.io/editor/?demo=coffee) · [Build, release and migration guide](docs/operations.md)
+
+This repository contains both the public landing page and the editor deployed at `/editor/`. Run `npm run test:pages` after installing dependencies to build and test both together. The deployment directory is `dist/pages/`.
+
 [Remaining work](REMAINING.md) · [Verification report](VERIFICATION.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
 
 Simple Photo Editor is a **client-side static web application** (React 19, TypeScript, Vite, WebGL, and the LightCraft 0.23.0 WebAssembly worker). There is **no backend server**; photos, edits, versions, and library metadata stay in the user's browser.
@@ -20,7 +24,7 @@ flowchart LR
   CLI["Node CLI & MCP Server (scripts/)"] --> Engine
 ```
 
-- **UI layer (`src/components/`, `src/components/library/`)**: Focused React modules (under 500 LOC) covering the develop panels, crop/text overlays, library inspector, batch bar, command palette, and export dialog, wrapped in `ErrorBoundary` with global error logging via `src/engine/logger.ts`.
+- **UI layer (`src/components/`, `src/components/library/`)**: React modules covering the develop panels, crop/text overlays, library inspector, batch bar, command palette, and export dialog, wrapped in `ErrorBoundary` with global error logging via `src/engine/logger.ts`.
 - **State (`src/store/`)**: Single non-destructive edit history and UI state managed with Zustand.
 - **Engine (`src/engine/`)**: Typed image processing, color management, geometry, EXIF/GPS catalog search, backup ZIP validation, input validation (`validate.ts`), structured logging (`logger.ts`), and lazy integrations.
 - **LightCraft WASM (`public/lightcraft/`)**: Pinned LightCraft 0.23.0 WebAssembly binary and generated `wasm-bindgen` glue code (`lightcraft_web.js`) run inside a Web Worker; upstream Rust source is linked under **Attribution** below.
@@ -43,9 +47,9 @@ The left rail chooses the inspector. On mobile, swipe along the bottom tool list
 - Color has 22 profiles, white balance, HSL, grading wheels, point color, monochrome, calibration and channel mixing. Detail has sharpening, noise reduction, vignette, grain and focus blur. Optics adjusts distortion, fringes and perspective. Embedded profiles require matching lens data.
 - Masks supports brush, linear, radial, color and luminance ranges plus estimated sky, subject and background. Combine using Add, Subtract and Intersect. A new mask starts at +0.35 EV to make its effect visible. Retouch offers heal, clone, remove, fill and eye corrections. Clone requires a source click.
 - Crop changes commit on Apply. Filters applies a look over the developed photo. The eye or backslash shows the original. Split view lets you drag a comparison divider.
-- Versions saves named snapshots in the local library. Use Copy and Paste settings for the tone, filter and local edits. Editor JSON presets include adjustments, LightCraft settings and filter. LightCraft preset exchange covers the worker settings. Import uses the first preset in a multi-preset file. XMP reads a subset of basic, HSL and effect controls.
-- Library stores imported photos in browser storage. Use Save current to update a library entry. Select thumbnails to rate or label files, and check boxes to compare up to four, sync settings, export zipped PNGs, make a PDF contact sheet, blend aligned exposures or stitch 2–10 overlapping horizontal views. For panoramas, use matching dimensions, comparable exposure and left-to-right sort order. The slideshow displays the filtered set.
-- Export produces JPEG, PNG, WebP, 8-bit TIFF and flat PSD. Optional watermarks are added on export. JPEG and WebP can target a file size. Browser storage can be evicted. Export your work before clearing site data.
+- Versions saves named snapshots in the local library. Use Copy and Paste settings for the tone, filter and local edits. Editor JSON presets include adjustments, LightCraft settings and filter. LightCraft preset exchange covers the worker settings. Select the entry to use when importing a multi-preset file. XMP reads a subset of basic, HSL and effect controls.
+- Library stores imported photos in browser storage. Use Save current to update a library entry. Back up the library or selected photos in ZIPs up to 512 MiB and 4,999 photos each. Select thumbnails to rate or label files, and check boxes to compare up to four, sync settings, export zipped PNGs, make a PDF contact sheet, blend aligned exposures or stitch 2–10 overlapping horizontal views. For panoramas, use matching dimensions, comparable exposure and left-to-right sort order. The slideshow displays the filtered set.
+- Export supports JPEG, PNG, TIFF and flat PSD, with WebP, AVIF and JPEG XL where the browser can encode them. Single-photo HDR, gain-map JPEG, linear DNG and higher-precision TIFF use an 8-bit rendered source. Optional watermarks are added on export. JPEG and WebP can target a file size. Browser storage can be evicted. Export your work before clearing site data.
 
 ## Library and preview tools
 
@@ -67,7 +71,7 @@ Use Node 22.12 or newer, Chrome and OpenSSL. Available scripts:
 - `npm run test:mutation` — runs deliberate fault injection against `tests/math.test.ts`.
 - `npm run check` — full pipeline: lint, format check, typecheck, unit tests, mutation tests, production build, local TLS/Brotli header verification, render checks, browser/axe/CSP checks, and end-to-end workflow tests.
 
-GitHub Actions (`.github/workflows/ci.yml`) runs `npm audit --audit-level=high`, lint, format check, typecheck, coverage, mutation tests, build, and HTTPS header verification on every push and pull request. Dependabot (`.github/dependabot.yml`) checks npm and GitHub Actions weekly.
+GitHub Actions (`.github/workflows/ci.yml`) runs `npm audit --audit-level=high`, lint, format check, typecheck, coverage, mutation tests, build, and HTTPS header verification on main through the Pages workflow and on pull requests to main. The Pages artifact must also pass the desktop and mobile smoke tests before deployment. Dependabot (`.github/dependabot.yml`) checks npm and GitHub Actions weekly.
 
 GitHub Pages deployment is automated via `.github/workflows/pages.yml`, which builds `dist/` from source on pushes to `main` and deploys it with `actions/deploy-pages` (no compiled build artifacts need to be committed to `main`). Note that GitHub Pages does not apply `_headers`; use Docker/nginx or a host that honors `_headers` when enforcing custom CSP/COOP/CORP headers on all responses.
 
@@ -77,7 +81,7 @@ Production preview and dist/_headers define the security policies. Configure you
 
 ## Scope
 
-This is an independent browser integration, not the entire LightCraft desktop application. Native filesystem workflows, desktop AI segmentation and denoising models, interactive maps, hardware soft proofing, HDR display and native high-bit-depth RAW export are not implemented. Panorama uses horizontal translation and seam blending. Exposure blending is an SDR composite without alignment. Previews use smaller buffers. CPU fallback, local contrast, grain, alpha edges and fine detail can differ at export resolution. Large originals may exceed browser storage or WASM memory. The editor caps export resolution and may estimate dimensions for camera containers that lack readable TIFF dimensions. Earlier embedded LightCraft libraries are not migrated or deleted.
+This is an independent browser integration, not the entire LightCraft desktop application. Native filesystem workflows, desktop AI segmentation and denoising models, online map services, hardware soft proofing, HDR display and native high-bit-depth RAW export are not implemented. Panorama uses image registration and seam blending. The HDR merger supports optional alignment and deghosting. Previews use smaller buffers. CPU fallback, local contrast, grain, alpha edges and fine detail can differ at export resolution. Large originals may exceed browser storage or WASM memory. The editor caps export resolution and may estimate dimensions for camera containers that lack readable TIFF dimensions. Earlier embedded LightCraft libraries are not migrated or deleted.
 
 The supplied @ayitsphotography catalogue has 111 captured numerical recipes, many incomplete, and 98 panel-only entries with separately authored interpretations. The 17 demos remain reference material. No before/after screenshot pairs were supplied.
 

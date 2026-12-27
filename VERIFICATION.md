@@ -2,7 +2,11 @@
 
 The local production build passed `npm run check`. The source ZIP includes the tests and a synthetic 320 × 192 DNG. Run `npm ci` and `npm run check` with Chrome and OpenSSL available. The tests use separate browser contexts and temporary test copies.
 
-## Cold start
+## Pages release checks
+
+Run `npm run test:pages` for the assembled site. This covers the landing page, sample, keyboard exposure slider, export, reload, close and failed-storage paths. See the [operations guide](docs/operations.md). The lab results below describe an earlier standalone build. They do not represent current production timings.
+
+## Historical cold start
 
 Three fresh Chrome contexts per configuration. Browser cache disabled. Desktop used 1360 × 850 with no throttling. Mobile used a 390 × 844 viewport, 4× CPU slowdown, 80 ms network latency and 1 MB/s download. Measurements cover the initial empty editor served by Vite preview on localhost. They do not measure a real phone or first RAW edit. No field INP data was available.
 
@@ -52,6 +56,6 @@ Lighthouse ran on the empty editor. The scores are automated category checks. Mo
 
 ## Limits
 
-No public host was changed. Confirm HTTPS coverage across all subdomains before rolling out HSTS. Browsers ignore the HSTS header over HTTP. See [MDN guidance](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security) and the [OWASP response header reference](https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html).
+The historical measurements used a local server. Confirm HTTPS coverage across all subdomains before rolling out HSTS. Browsers ignore the HSTS header over HTTP. See [MDN guidance](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security) and the [OWASP response header reference](https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html).
 
 The browser editor still lacks the native desktop file and automation integrations, external segmentation and denoising models, map views, hardware color proofing, native HDR display and a high-bit-depth RAW export pipeline. Bracket HDR works from aligned, equally spaced sRGB renditions. Camera formats, other browsers and combinations of all tools are not exhaustively verified.

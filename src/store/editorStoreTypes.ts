@@ -66,6 +66,7 @@ export type EditorStore = {
   setActiveTool: (tool: ToolId) => void;
   setMobileSheetOpen: (open: boolean) => void;
   openFile: (file: File, force?: boolean) => Promise<void>;
+  openSample: () => Promise<void>;
   confirmReplace: () => Promise<void>;
   cancelReplace: () => void;
   restoreSavedSession: () => Promise<void>;
@@ -134,16 +135,29 @@ export function createDefaultTextItem(): TextItem {
 }
 
 let saveTimer: number | undefined;
+let pendingSave: (() => void) | undefined;
 export function clearPendingSave() {
-  if (saveTimer) {
-    window.clearTimeout(saveTimer);
-    saveTimer = undefined;
-  }
+  if (saveTimer !== undefined) window.clearTimeout(saveTimer);
+  saveTimer = undefined;
+  pendingSave = undefined;
 }
-export function scheduleSave(blob: Blob | null, meta: PhotoMeta | null, editState: EditState) {
+export function flushPendingSave() {
+  const save = pendingSave;
+  clearPendingSave();
+  save?.();
+}
+export function scheduleSave(
+  blob: Blob | null,
+  meta: PhotoMeta | null,
+  editState: EditState,
+  onFailure: () => void,
+) {
   clearPendingSave();
   if (!blob || !meta) return;
-  saveTimer = window.setTimeout(() => {
-    void saveSession(blob, meta, editState);
-  }, 500);
+  pendingSave = () => {
+    void saveSession(blob, meta, editState).then((saved) => {
+      if (!saved) onFailure();
+    });
+  };
+  saveTimer = window.setTimeout(flushPendingSave, 500);
 }

@@ -1,54 +1,20 @@
-import { useEffect, useState } from 'react';
+import { TOOLS } from './tools';
+import { ClosePhoto } from './ClosePhoto';
 import { belongs, sections, type Panel } from '../engine/developHelpers';
-import {
-  getCurrentTheme,
-  subscribeSystemTheme,
-  toggleTheme,
-  type ThemeMode,
-} from '../engine/theme';
-import {
-  Images,
-  Spline,
-  Palette,
-  Aperture,
-  ScanLine,
-  ScanEye,
-  Bandage,
-  Layers,
-  Crop,
-  SlidersHorizontal,
-  Blend,
-  Type,
-  FolderOpen,
-  History,
-  HelpCircle,
-  Moon,
-  Sun,
-} from 'lucide-react';
+import { type ThemeMode } from '../engine/theme';
+import { Images, FolderOpen, History, HelpCircle, Moon, Sun } from 'lucide-react';
 import { useEditorStore } from '../store/useEditorStore';
 import { DEFAULT_ADJUST, type ToolId } from '../types/editor';
 import { formatDimensions } from '../engine/imageLoader';
 
 type LeftPanelProps = {
+  theme: ThemeMode;
+  onTheme: () => void;
   onLibrary: () => void;
   onOpenPhoto: () => void;
 };
 
-export const TOOLS: Array<{ id: ToolId; label: string; icon: typeof Crop; shortcut: string }> = [
-  { id: 'crop', label: 'Crop', icon: Crop, shortcut: 'C' },
-  { id: 'adjust', label: 'Adjust', icon: SlidersHorizontal, shortcut: 'A' },
-  { id: 'tone', label: 'Tone', icon: Spline, shortcut: 'Q' },
-  { id: 'color', label: 'Color', icon: Palette, shortcut: 'H' },
-  { id: 'detail', label: 'Detail', icon: Aperture, shortcut: 'D' },
-  { id: 'optics', label: 'Optics', icon: ScanLine, shortcut: 'O' },
-  { id: 'mask', label: 'Masks', icon: ScanEye, shortcut: 'M' },
-  { id: 'repair', label: 'Retouch', icon: Bandage, shortcut: 'R' },
-  { id: 'filters', label: 'Filters', icon: Blend, shortcut: 'F' },
-  { id: 'text', label: 'Text', icon: Type, shortcut: 'T' },
-  { id: 'versions', label: 'Versions', icon: Layers, shortcut: 'V' },
-];
-
-export function LeftPanel({ onOpenPhoto, onLibrary }: LeftPanelProps) {
+export function LeftPanel({ onOpenPhoto, onLibrary, theme, onTheme }: LeftPanelProps) {
   const meta = useEditorStore((s) => s.meta);
   const thumbDataUrl = useEditorStore((s) => s.thumbDataUrl);
   const activeTool = useEditorStore((s) => s.activeTool);
@@ -56,10 +22,6 @@ export function LeftPanel({ onOpenPhoto, onLibrary }: LeftPanelProps) {
   const setActiveTool = useEditorStore((s) => s.setActiveTool);
   const setHistoryOpen = useEditorStore((s) => s.setHistoryOpen);
   const setHelpOpen = useEditorStore((s) => s.setHelpOpen);
-  const [theme, setTheme] = useState<ThemeMode>(() => getCurrentTheme());
-
-  useEffect(() => subscribeSystemTheme(setTheme), []);
-
   const hasCropEdits =
     editState.crop !== null ||
     editState.rotation !== 0 ||
@@ -123,7 +85,6 @@ export function LeftPanel({ onOpenPhoto, onLibrary }: LeftPanelProps) {
       </nav>
 
       <div className="left-footer">
-        {' '}
         <button className="footer-btn" title="Library" aria-label="Library" onClick={onLibrary}>
           <Images size={18} strokeWidth={1.75} />
           <span className="tool-label">Library</span>
@@ -152,7 +113,7 @@ export function LeftPanel({ onOpenPhoto, onLibrary }: LeftPanelProps) {
           title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
           aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
           aria-pressed={theme === 'dark'}
-          onClick={() => setTheme(toggleTheme())}
+          onClick={onTheme}
         >
           {theme === 'dark' ? (
             <Sun size={18} strokeWidth={1.75} />
@@ -170,6 +131,7 @@ export function LeftPanel({ onOpenPhoto, onLibrary }: LeftPanelProps) {
           <HelpCircle size={18} strokeWidth={1.75} />
           <span className="tool-label">Help</span>
         </button>
+        <ClosePhoto />
       </div>
     </aside>
   );

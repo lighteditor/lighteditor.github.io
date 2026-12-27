@@ -1,3 +1,5 @@
+import { loadCatalogue } from '../data/presets';
+import type { FaceTag } from './people';
 import type { Info } from './catalog';
 import type { Position } from './location';
 import type { EditState } from '../types/editor';
@@ -14,6 +16,7 @@ export type BackupEntryRecord = Info & {
   edits: EditState;
   point?: Position;
   people?: string;
+  faceTags?: FaceTag[];
   title?: string;
   caption?: string;
   copyright?: string;
@@ -40,6 +43,7 @@ export type BackupEntryInput = Info & {
   edits: EditState;
   point?: Position;
   people?: string;
+  faceTags?: FaceTag[];
   title?: string;
   caption?: string;
   copyright?: string;
@@ -69,6 +73,54 @@ export function buildSafeBackupPath(id: string, name: string): string {
       .replace(/\.{2,}/g, '_')
       .slice(0, 96) || 'photo';
   return `files/${safeId}-${safeName}`;
+}
+
+function readFaceTags(value: unknown): FaceTag[] | undefined {
+  if (!Array.isArray(value)) return;
+  return value.flatMap((tag) => {
+    if (typeof tag?.name !== 'string' || !tag.box) return [];
+    const { x, y, width, height } = tag.box;
+    if (
+      ![x, y, width, height].every((v) => Number.isFinite(v) && v >= 0 && v <= 1) ||
+      !width ||
+      !height
+    )
+      return [];
+    return [{ name: tag.name, box: { x, y, width, height } }];
+  });
+}
+function readEditState(value: unknown): EditState {
+  const s = value as EditState;
+  validatePreset({ version: 1, ...s });
+  if (
+    ![0, 90, 180, 270].includes(s.rotation) ||
+    !Number.isFinite(s.straighten) ||
+    Math.abs(s.straighten) > 45 ||
+    typeof s.flip?.x !== 'boolean' ||
+    typeof s.flip?.y !== 'boolean' ||
+    !Array.isArray(s.texts) ||
+    s.texts.some(
+      (t) =>
+        !t ||
+        ![t.id, t.text, t.font, t.color, t.align].every((v) => typeof v === 'string') ||
+        ![t.x, t.y, t.size, t.opacity].every(Number.isFinite),
+    )
+  )
+    throw Error('Invalid edit state');
+  if (s.crop !== null) {
+    const { x, y, width, height } = s.crop;
+    if (
+      ![x, y, width, height].every(Number.isFinite) ||
+      x < 0 ||
+      y < 0 ||
+      width <= 0 ||
+      height <= 0 ||
+      x + width > 1.00001 ||
+      y + height > 1.00001
+    )
+      throw Error('Invalid crop');
+  }
+  return s;
 }
 
 export function validateBackupManifest(raw: unknown): LibraryBackupManifest {
@@ -102,8 +154,7 @@ export function validateBackupManifest(raw: unknown): LibraryBackupManifest {
     let edits = createDefaultEditState();
     try {
       if (e.edits && typeof e.edits === 'object') {
-        validatePreset({ version: 1, ...(e.edits as Record<string, unknown>) });
-        edits = e.edits as EditState;
+        edits = readEditState(e.edits);
       }
     } catch {
       edits = createDefaultEditState();
@@ -115,8 +166,7 @@ export function validateBackupManifest(raw: unknown): LibraryBackupManifest {
         const vr = v as { name?: unknown; state?: unknown };
         if (typeof vr.name !== 'string' || !vr.state || typeof vr.state !== 'object') continue;
         try {
-          validatePreset({ version: 1, ...(vr.state as Record<string, unknown>) });
-          validVersions.push({ name: vr.name, state: vr.state as EditState });
+          validVersions.push({ name: vr.name, state: readEditState(vr.state) });
         } catch {
           // Skip invalid version snapshot rather than smuggling malformed EditState
         }
@@ -144,6 +194,7 @@ export function validateBackupManifest(raw: unknown): LibraryBackupManifest {
       thumb: typeof e.thumb === 'string' ? e.thumb : '',
       edits,
       point,
+      faceTags: readFaceTags(e.faceTags),
       people: typeof e.people === 'string' ? e.people : undefined,
       title: typeof e.title === 'string' ? e.title : undefined,
       caption: typeof e.caption === 'string' ? e.caption : undefined,
@@ -173,18 +224,30 @@ export function validateBackupManifest(raw: unknown): LibraryBackupManifest {
   };
 }
 
-export async function exportLibraryBackup(
+const MAX_BACKUP_ZIP_BYTES = 512 * 1024 * 1024;
+const MAX_BACKUP_UNCOMPRESSED_BYTES = 512 * 1024 * 1024;
+const MAX_BACKUP_ENTRIES = 5000;
+export async function createLibraryBackup(
   entries: BackupEntryInput[],
   notify: (msg: string) => void,
-): Promise<void> {
+) {
+  if (entries.length + 1 > MAX_BACKUP_ENTRIES)
+    throw Error('A backup can contain at most 4,999 photos.');
+  const total = entries.reduce((sum, e) => sum + e.file.size, 0);
+  const tooLarge = 'Backup exceeds the 512 MB restore limit. Back up a smaller selection.';
+  if (total > MAX_BACKUP_UNCOMPRESSED_BYTES) throw Error(tooLarge);
   const { zipSync, strToU8 } = await import('fflate');
   const archive: Record<string, Uint8Array> = {};
   const records: BackupEntryRecord[] = [];
+  const ids = new Set<string>();
   for (let i = 0; i < entries.length; i++) {
     const e = entries[i];
+    if (!e.id.trim() || ids.has(e.id))
+      throw Error('A photo has a missing or duplicate library ID.');
+    ids.add(e.id);
     notify(`Backing up ${i + 1} of ${entries.length}…`);
-    const filePath = buildSafeBackupPath(e.id, e.file.name);
-    archive[filePath] = new Uint8Array(await e.file.arrayBuffer());
+    if (!e.file.size) throw Error('Cannot back up an empty file: ' + e.file.name);
+    const filePath = buildSafeBackupPath(i + '-' + e.id, e.file.name);
     records.push({
       id: e.id,
       fileName: e.file.name,
@@ -194,6 +257,7 @@ export async function exportLibraryBackup(
       thumb: e.thumb,
       edits: e.edits,
       point: e.point,
+      faceTags: readFaceTags(e.faceTags),
       people: e.people,
       title: e.title,
       caption: e.caption,
@@ -221,16 +285,33 @@ export async function exportLibraryBackup(
     entries: records,
   };
   archive['manifest.json'] = strToU8(JSON.stringify(manifest));
-  const dateStamp = new Date().toISOString().slice(0, 10);
-  saveFile(
-    new Blob([new Uint8Array(zipSync(archive, { level: 0 }))], { type: 'application/zip' }),
-    `photo-library-backup-${dateStamp}.zip`,
-  );
+  // Stored ZIP entries have a 30-byte local header and a 46-byte central
+  // directory entry, each with an ASCII path. Include the end record, too.
+  const zipBytes =
+    total +
+    archive['manifest.json'].length +
+    22 +
+    ['manifest.json', ...records.map((r) => r.filePath)].reduce(
+      (n, path) => n + 76 + 2 * path.length,
+      0,
+    );
+  if (zipBytes > MAX_BACKUP_ZIP_BYTES) throw Error(tooLarge);
+  for (const [i, record] of records.entries()) {
+    archive[record.filePath] = new Uint8Array(await entries[i].file.arrayBuffer());
+  }
+  const zip = zipSync(archive, { level: 0 });
+  if (zip.length > MAX_BACKUP_ZIP_BYTES) throw Error(tooLarge);
+  return new Blob([new Uint8Array(zip)], { type: 'application/zip' });
 }
 
-const MAX_BACKUP_ZIP_BYTES = 512 * 1024 * 1024;
-const MAX_BACKUP_UNCOMPRESSED_BYTES = 512 * 1024 * 1024;
-const MAX_BACKUP_ENTRIES = 5000;
+export async function exportLibraryBackup(
+  entries: BackupEntryInput[],
+  notify: (msg: string) => void,
+) {
+  const zip = await createLibraryBackup(entries, notify);
+  const dateStamp = new Date().toISOString().slice(0, 10);
+  saveFile(zip, `photo-library-backup-${dateStamp}.zip`);
+}
 
 export async function readLibraryBackup(
   zipFile: File,
@@ -264,10 +345,13 @@ export async function readLibraryBackup(
   });
   const manifestBytes = files['manifest.json'];
   if (!manifestBytes) throw Error('Backup ZIP is missing manifest.json.');
-  const manifest = validateBackupManifest(JSON.parse(strFromU8(manifestBytes)));
+  // Preset validation needs the catalogue even on a fresh, empty browser.
+  await loadCatalogue();
+  const raw = JSON.parse(strFromU8(manifestBytes));
+  const manifest = validateBackupManifest(raw);
   const imported: BackupEntryInput[] = [];
   let skipped = 0;
-  let invalid = 0;
+  let invalid = raw.entries.length - manifest.entries.length;
   for (const rec of manifest.entries) {
     if (existingIds.has(rec.id)) {
       skipped++;
@@ -288,6 +372,7 @@ export async function readLibraryBackup(
       thumb: rec.thumb,
       edits: rec.edits,
       point: rec.point,
+      faceTags: rec.faceTags,
       people: rec.people,
       title: rec.title,
       caption: rec.caption,

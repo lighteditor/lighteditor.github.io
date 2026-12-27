@@ -4,15 +4,15 @@ This checklist tracks known gaps in the browser editor against the LightCraft 0.
 
 ## Release checks
 
-- [ ] Confirm the deployment host and domain. Serve the build at the web root and check that all subdomains support HTTPS before enabling the configured one-year HSTS policy.
-- [ ] Verify all eight response headers on public pages, assets and errors. Confirm Brotli negotiation for WASM, fallback for other clients, correct MIME types and cache revalidation after upgrades.
-- [x] Run the full check suite with Chrome, Node and OpenSSL (`npm run check` passed: 41/41 unit, binary, formal-model, CLI and MCP tests, 14/14 mutants, build, HTTPS/Brotli headers, 209 WebGL/CPU filters + 211 LightCraft runs, browser + axe + CSP, and full RAW/export/reload workflow). Record field performance after release, including INP and time to first RAW preview.
-- [ ] Review redistribution rights for catalogue material, face model weights and bundled third-party assets before public release.
+- [x] Serve the landing page at / and the editor at /editor/ on GitHub Pages. See [operations](docs/operations.md).
+- [ ] Use a configurable host for full response headers and Brotli negotiation if required. Pages supports the HTML policy and serves the engine with gzip.
+- [x] Run the full Chrome and Node suite, plus a test of the Pages artifact at phone and desktop widths. Measure real-user startup and first RAW processing separately.
+- [ ] Verify redistribution rights for catalogue material, face model weights and bundled third-party assets.
 
 ## Editing and output
 
 - [ ] Compare the remaining LightCraft and Lightroom features against a versioned checklist. Distinguish native-only features from browser features and document unsupported controls.
-- [x] Add high-bit-depth single-photo binary writers (`TIFF 16`, `Float TIFF` IEEE 32-bit linear, `16-bit Linear DNG 1.4` LinearRaw with `CalibrationIlluminant1=D65`, single-photo Radiance `.hdr`) and `AVIF` canvas export with automatic fallback detection/warning when the browser encodes PNG instead. Remaining: true HDR display output (hardware EDR), ISO 21496-1 gain-map JPEG MPF embedding, PQ/HLG AVIF/JXL encoding, JXL encoding, and binary printer ICC profile embedding in PDF.
+- [x] Expose TIFF 16, float TIFF, linear DNG, Radiance HDR and gain-map JPEG from an 8-bit source. Check browser encoder support for WebP, AVIF and JPEG XL before export. Remaining work includes a native high-bit-depth pipeline and independent display and decoder validation.
 - [x] Add automatic bracket alignment, EXIF exposure metadata handling (`ExposureTime`/`FNumber`/`ISO`/`ExposureBiasValue`) and optional motion deghosting in HDR merge. Remaining: test uneven exposure spacing and real handheld moving subjects.
 - [x] Extend panorama stitching beyond level left-to-right sweeps: supports bidirectional horizontal sweeps, vertical-row fallback, overlap exposure-gain matching, smooth ramp blending, `Planar`/`Cylindrical`/`Spherical`/`Perspective` projections, boundary warp, and inscribed auto-crop. Remaining: arbitrary multi-row grids.
 - [ ] Add model-based subject and sky segmentation (`SAM 3`) and Bayer AI denoising (`RawNIND`). These require multi-hundred-MB external weights and licensing review before bundling or fetching.

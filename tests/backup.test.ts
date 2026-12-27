@@ -112,3 +112,48 @@ test('validateBackupManifest rejects wrong shape or unrecognized format', () => 
     /Unrecognized library backup format/,
   );
 });
+
+import {
+  createLibraryBackup,
+  readLibraryBackup,
+  type BackupEntryInput,
+} from '../src/engine/backup.ts';
+test('selection backup restores filtered edits, versions and face labels on a blank device', async () => {
+  const edits = createDefaultEditState();
+  edits.filter = { id: 'dune', intensity: 0 };
+  const faceTags = [{ name: 'Person', box: { x: 0.1, y: 0.2, width: 0.2, height: 0.1 } }];
+  const item: BackupEntryInput = {
+    id: 'a/b',
+    file: new File(['first'], 'file.jpg', { type: 'image/jpeg' }),
+    thumb: '',
+    edits,
+    faceTags,
+    tags: 'test',
+    album: 'A',
+    flag: 'Pick',
+    rating: 4,
+    versions: [{ name: 'original', state: edits }],
+  };
+  const other = { ...item, id: 'ab', file: new File(['second'], 'file.jpg') };
+  const zip = await createLibraryBackup([item, other], () => {});
+  const file = new File([zip], 'test.zip');
+  const { imported } = await readLibraryBackup(file, new Set());
+  assert.equal(imported.length, 2);
+  assert.deepEqual(imported[0].edits, edits);
+  assert.deepEqual(imported[0].versions, item.versions);
+  assert.deepEqual(imported[0].faceTags, faceTags);
+  assert.equal(await imported[0].file.text(), 'first');
+  assert.equal(await imported[1].file.text(), 'second');
+  assert.equal((await readLibraryBackup(file, new Set([item.id]))).skipped, 1);
+});
+test('reject backups exceeding restore limits before reading originals', async () => {
+  const large = { id: '1', file: { name: 'a.jpg', size: 512 * 1024 * 1024 } } as BackupEntryInput;
+  await assert.rejects(
+    createLibraryBackup([large], () => {}),
+    /512 MB/,
+  );
+  await assert.rejects(
+    createLibraryBackup(Array(5000).fill(large), () => {}),
+    /4,999/,
+  );
+});

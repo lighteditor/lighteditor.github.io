@@ -28,54 +28,63 @@ function openDb(): Promise<IDBDatabase> {
   });
 }
 
-export async function saveSession(
-  blob: Blob,
-  meta: PhotoMeta,
-  editState: EditState,
-): Promise<void> {
+async function writeSession(payload: SavedSession | null) {
+  const db = await openDb();
   try {
-    const db = await openDb();
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(STORE_NAME, 'readwrite');
-      const payload: SavedSession = { blob, meta, editState, savedAt: Date.now() };
-      tx.objectStore(STORE_NAME).put(payload, SESSION_KEY);
       tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+      const store = tx.objectStore(STORE_NAME);
+      if (payload) store.put(payload, SESSION_KEY);
+      else store.delete(SESSION_KEY);
     });
+  } finally {
     db.close();
-  } catch (err) {
-    log.warn('Failed to save session to IndexedDB', { err });
   }
 }
 
-export async function loadSession(): Promise<SavedSession | null> {
+// Never let an older save finish after a later save or an explicit deletion.
+let pending = Promise.resolve(true);
+function enqueue(payload: SavedSession | null) {
+  pending = pending.then(async () => {
+    try {
+      await writeSession(payload);
+      return true;
+    } catch (err) {
+      log.warn(
+        payload ? 'Failed to save session to IndexedDB' : 'Failed to clear session from IndexedDB',
+        { err },
+      );
+      return false;
+    }
+  });
+  return pending;
+}
+
+export function saveSession(blob: Blob, meta: PhotoMeta, editState: EditState) {
+  return enqueue({ blob, meta, editState, savedAt: Date.now() });
+}
+export function clearSession() {
+  return enqueue(null);
+}
+
+export async function loadSession(onError?: () => void): Promise<SavedSession | null> {
   try {
     const db = await openDb();
-    const result = await new Promise<SavedSession | null>((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readonly');
-      const req = tx.objectStore(STORE_NAME).get(SESSION_KEY);
-      req.onsuccess = () => resolve((req.result as SavedSession | undefined) ?? null);
-      req.onerror = () => reject(req.error);
-    });
-    db.close();
-    return result;
+    try {
+      return await new Promise<SavedSession | null>((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).get(SESSION_KEY);
+        tx.oncomplete = () => resolve((req.result as SavedSession | undefined) ?? null);
+        tx.onabort = () => reject(tx.error);
+      });
+    } finally {
+      db.close();
+    }
   } catch (err) {
     log.warn('Failed to load session from IndexedDB', { err });
+    onError?.();
     return null;
-  }
-}
-
-export async function clearSession(): Promise<void> {
-  try {
-    const db = await openDb();
-    await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      tx.objectStore(STORE_NAME).delete(SESSION_KEY);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-    });
-    db.close();
-  } catch (err) {
-    log.warn('Failed to clear session from IndexedDB', { err });
   }
 }

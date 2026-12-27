@@ -3,7 +3,10 @@ import { Images, FolderOpen, Moon, Sun } from 'lucide-react';
 import { useDevelop } from './store/useDevelop';
 import { sections, type Panel } from './engine/developHelpers';
 import { getCurrentTheme, subscribeSystemTheme, toggleTheme, type ThemeMode } from './engine/theme';
-import { LeftPanel, TOOLS } from './components/LeftPanel';
+import { LeftPanel } from './components/LeftPanel';
+import { TOOLS } from './components/tools';
+import { ClosePhoto } from './components/ClosePhoto';
+import { flushPendingSave } from './store/editorStoreTypes';
 import { FilterStrip } from './components/FilterStrip';
 import { Toolbar } from './components/Toolbar';
 import { CanvasStage } from './components/CanvasStage';
@@ -70,8 +73,28 @@ export function App() {
 
   // Restore unfinished session and saved custom fonts from IndexedDB on mount
   useEffect(() => {
-    void restoreSavedSession();
+    let cancelled = false;
+    void restoreSavedSession().then(() => {
+      if (cancelled) return;
+      const url = new URL(window.location.href);
+      if (url.searchParams.get('demo') !== 'coffee') return;
+      url.searchParams.delete('demo');
+      window.history.replaceState(null, '', url);
+      const editor = useEditorStore.getState();
+      if (editor.meta) editor.showToast('Kept your current photo. Close it to try the sample.');
+      else if (!editor.toasts.some((t) => t.kind === 'error')) void editor.openSample();
+    });
     void loadSavedCustomFonts();
+    const onHide = () => {
+      if (document.hidden) flushPendingSave();
+    };
+    document.addEventListener('visibilitychange', onHide);
+    window.addEventListener('pagehide', flushPendingSave);
+    return () => {
+      cancelled = true;
+      document.removeEventListener('visibilitychange', onHide);
+      window.removeEventListener('pagehide', flushPendingSave);
+    };
   }, [restoreSavedSession]);
 
   // Warn before closing tab with unsaved edits
@@ -112,10 +135,12 @@ export function App() {
 
       if (mod && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        void loadCatalogue().finally(() => {
-          const ui = useUiExtras.getState();
-          ui.setCommandOpen(!ui.commandOpen);
-        });
+        void loadCatalogue()
+          .catch(() => useEditorStore.getState().showToast('Catalogue unavailable', 'error'))
+          .then(() => {
+            const ui = useUiExtras.getState();
+            ui.setCommandOpen(!ui.commandOpen);
+          });
         return;
       }
       if (mod && e.key.toLowerCase() === 'o') {
@@ -189,13 +214,18 @@ export function App() {
       <input
         ref={fileInputRef}
         type="file"
-        accept="image/*,.dng,.cr2,.cr3,.arw,.nef,.raf,.orf,.rw2,.pef,.srw,.tiff,.tif,.jxl"
+        accept="image/*,.dng,.cr2,.cr3,.arw,.nef,.nrw,.raf,.orf,.rw2,.pef,.srw,.tiff,.tif,.jxl"
         hidden
         aria-label="Choose a photo"
         onChange={handleFileChange}
       />
 
-      <LeftPanel onOpenPhoto={triggerOpen} onLibrary={() => setLibrary(true)} />
+      <LeftPanel
+        theme={theme}
+        onTheme={() => setTheme(toggleTheme())}
+        onOpenPhoto={triggerOpen}
+        onLibrary={() => setLibrary(true)}
+      />
 
       <div className="center">
         <Toolbar split={split} toggle={() => setSplit(!split)} />
@@ -255,6 +285,7 @@ export function App() {
           <Images size={18} />
           Library
         </button>
+        <ClosePhoto mobile />
       </nav>
       {library && (
         <React.Suspense fallback={null}>

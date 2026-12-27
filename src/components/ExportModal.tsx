@@ -36,7 +36,7 @@ function stripInvalidFileChars(raw: string): string {
   return out;
 }
 
-export function sanitizeDownloadName(raw: string, extWithDot: string): string {
+function sanitizeDownloadName(raw: string, extWithDot: string): string {
   const cleaned = stripInvalidFileChars(raw)
     .replace(/\.{2,}/g, '.')
     .replace(/^\.+/, '')
@@ -84,6 +84,19 @@ export function ExportModal() {
   const [exportingText, setExportingText] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  const unsupported = useMemo(() => {
+    const probe = document.createElement('canvas');
+    probe.width = probe.height = 4;
+    return new Set(
+      ['image/webp', avif, jxl].filter((mime) => {
+        try {
+          return !probe.toDataURL(mime).startsWith('data:' + mime + ';');
+        } catch {
+          return true;
+        }
+      }),
+    );
+  }, []);
   const maxLongEdge = useMemo(() => getMaxExportLongEdge(), []);
   const hdrCaps = useMemo(() => detectHdrDisplay(), []);
 
@@ -138,6 +151,7 @@ export function ExportModal() {
   })();
 
   const handleFormatChange = (nextFormat: ExportFormat) => {
+    setErrorMsg(null);
     setFormat(nextFormat);
     const ext = extension(nextFormat);
     const base = fileName.replace(/\.[^/.]+$/, '').trim() || 'photo-edited';
@@ -146,7 +160,7 @@ export function ExportModal() {
 
   const handleExport = async () => {
     setErrorMsg(null);
-    setExportingText('Exporting… 20%');
+    setExportingText('Rendering…');
     const snap = useEditorStore.getState();
     const snapBlob = snap.photoBlob;
     const snapMeta = snap.meta ?? meta;
@@ -175,7 +189,7 @@ export function ExportModal() {
         fillBackground: format === 'image/jpeg' || format === gainMapJpeg ? '#FFFFFF' : undefined,
       });
 
-      setExportingText('Exporting… 70%');
+      setExportingText('Encoding…');
 
       applyOutputSharpening(outCanvas, sharpen);
       watermark(outCanvas, mark);
@@ -207,16 +221,13 @@ export function ExportModal() {
         return;
       }
 
-      // Check the file type the browser actually produced (e.g. WebP / AVIF / JXL fallback to PNG)
       const actualMime = blob.type;
-      let fallbackNotice = '';
-      let expectedExt = extension(format);
       if ((format === 'image/webp' || format === avif || format === jxl) && actualMime !== format) {
-        const ext = actualMime === 'image/png' ? 'png' : 'jpg';
-        const wanted = format === avif ? 'AVIF' : format === jxl ? 'JXL' : 'WebP';
-        expectedExt = `.${ext}`;
-        fallbackNotice = `This browser couldn't encode ${wanted}, so it saved as ${ext.toUpperCase()}.`;
+        setExportingText(null);
+        setErrorMsg('This browser could not encode that format. Choose PNG or JPEG.');
+        return;
       }
+      const expectedExt = extension(format);
       const expandedName = formatExportTemplate(
         fileName.trim() || getSuggestedExportName(meta.name, actualMime),
         { name: snapMeta.name, filter: snapState.filter?.id ?? 'original' },
@@ -233,9 +244,10 @@ export function ExportModal() {
       window.setTimeout(() => URL.revokeObjectURL(url), 4000);
 
       setExportingText(null);
-      markExported();
+      const current = useEditorStore.getState();
+      if (current.photoBlob === snapBlob && current.editState === snapState) markExported();
       setOpen(false);
-      showToast(fallbackNotice || 'Photo saved');
+      showToast('Download started');
     } catch {
       setExportingText(null);
       setErrorMsg(
@@ -270,7 +282,7 @@ export function ExportModal() {
           </button>
         </div>
 
-        <div className="modal-body">
+        <div className="modal-body" inert={!!exportingText}>
           <div className="form-field">
             <label className="form-label" htmlFor="exp-name">
               File name
@@ -323,13 +335,26 @@ export function ExportModal() {
                   key={f.id}
                   type="button"
                   className="seg-btn"
+                  disabled={unsupported.has(f.id)}
                   aria-pressed={format === f.id}
                   onClick={() => handleFormatChange(f.id)}
                 >
                   {f.label}
+                  {unsupported.has(f.id) && (
+                    <span className="sr-only"> unavailable in this browser</span>
+                  )}
                 </button>
               ))}
             </div>
+            {unsupported.size > 0 && (
+              <p className="inspector-hint">Dimmed formats are unavailable in this browser.</p>
+            )}
+            {[tiff16, tiff32f, dng, hdrMime, gainMapJpeg].includes(format) && (
+              <p role="status" className="inspector-hint">
+                This format uses an 8-bit render. It cannot recover original RAW detail or
+                additional dynamic range.
+              </p>
+            )}
           </div>
 
           {(format === 'image/jpeg' ||
@@ -450,10 +475,13 @@ export function ExportModal() {
             </strong>
             . Camera and location metadata are stripped on export.
           </div>
-
-          {errorMsg && <div className="error-banner">{errorMsg}</div>}
         </div>
 
+        {errorMsg && (
+          <div role="alert" className="error-banner">
+            {errorMsg}
+          </div>
+        )}
         <div className="modal-footer">
           <button
             type="button"

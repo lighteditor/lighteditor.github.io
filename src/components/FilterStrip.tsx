@@ -77,8 +77,17 @@ export function FilterStrip() {
   );
   const source = developed ?? original;
   const { crop, rotation, straighten, flip } = editState;
+  const { x: flipX, y: flipY } = flip;
+  const x = crop?.x,
+    y = crop?.y,
+    width = crop?.width,
+    height = crop?.height;
   const previewSource = useMemo(() => {
     if (!source) return null;
+    const crop =
+      x === undefined || y === undefined || width === undefined || height === undefined
+        ? null
+        : { x, y, width, height };
     const rotated = getRotatedSize(source.width, source.height, rotation);
     const size = getCroppedSize(rotated.width, rotated.height, crop);
     const scale = Math.min(1, 480 / Math.max(size.width, size.height));
@@ -90,16 +99,17 @@ export function FilterStrip() {
       source,
       rotation,
       straighten,
-      flip,
+      { x: flipX, y: flipY },
       crop,
       frame.width,
       frame.height,
     );
     return frame;
-  }, [source, rotation, straighten, flip.x, flip.y, crop?.x, crop?.y, crop?.width, crop?.height]);
+  }, [source, rotation, straighten, flipX, flipY, x, y, width, height]);
   const [favorites, setFavorites] = useState<string[]>(() => {
     try {
-      return JSON.parse(localStorage.getItem('luma-favorites') || '[]');
+      const saved = JSON.parse(localStorage.getItem('luma-favorites') || '[]');
+      return Array.isArray(saved) ? saved.filter((x) => typeof x === 'string') : [];
     } catch {
       return [];
     }
@@ -212,7 +222,7 @@ export function FilterStrip() {
           >
             <option value="new">Newest</option>
             <option value="az">A–Z</option>
-            <option value="views">Most viewed</option>
+            <option value="views">Most played reels</option>
           </select>
         </label>
         <div className="moods">

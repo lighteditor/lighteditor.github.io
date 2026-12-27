@@ -131,3 +131,13 @@ test('useUiExtras updates all UI extra flags and slider values cleanly', () => {
   assert.equal(after.brushErase, true);
   assert.equal(after.presetAmount, 140);
 });
+
+test('a filter strength of zero survives a change of look', () => {
+  resetStore();
+  const state = useEditorStore.getState();
+  state.setFilter('first');
+  state.previewFilterIntensity(0);
+  state.commitFilterIntensity();
+  state.setFilter('second');
+  assert.equal(useEditorStore.getState().editState.filter?.intensity, 0);
+});

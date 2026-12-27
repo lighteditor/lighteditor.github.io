@@ -6,7 +6,7 @@ import { renderEntry, type PanoramaProjection } from '../engine/collection';
 import type { PrintFillMode, PrintOrientation, PrintStyle } from '../engine/printLayout';
 import type { FolderWatcher } from '../engine/watchedFolder';
 import type { SyncGroupKey } from '../engine/enhance';
-import { useEditorStore as store } from '../store/useEditorStore';
+import { saveCurrentSession, useEditorStore as store } from '../store/useEditorStore';
 import { createDefaultEditState, isDefaultEditState } from '../types/editor';
 import { loadPhotoFile } from '../engine/imageLoader';
 import { randomUuid } from '../engine/validate';
@@ -14,6 +14,7 @@ import {
   failure,
   getActiveLibraryId,
   keepCurrent,
+  patchEntry,
   known,
   setActiveLibraryId,
   storage,
@@ -76,12 +77,13 @@ export function Library({ close }: { close: () => void }) {
   const showToast = store((s) => s.showToast);
   useEffect(() => {
     const node = dialog.current!;
+    const video = videoAbortRef;
     node.showModal();
     storage().then(set).catch(failure);
     return () => {
       watcherRef.current?.stop();
       watcherRef.current = null;
-      videoAbortRef.current?.abort();
+      video.current?.abort();
       node.close();
     };
   }, []);
@@ -158,16 +160,13 @@ export function Library({ close }: { close: () => void }) {
   }, [slide, item, filtered, speed, shuffle]);
   function update(patch: Partial<Entry>) {
     if (!item) return;
-    const targetId = item.id;
-    let updated: Entry | undefined;
-    set((prev) =>
-      prev.map((e) => {
-        if (e.id !== targetId) return e;
-        updated = { ...e, ...patch };
-        return updated;
-      }),
-    );
-    if (updated) storage(updated, false).catch(failure);
+    // React may defer or replay state updaters. Persist independently of rendering.
+    set((prev) => prev.map((e) => (e.id === item.id ? { ...e, ...patch } : e)));
+    void patchEntry(item.id, patch).catch((err) => {
+      failure(err);
+      notify('Library change could not be saved. Check browser storage.');
+      void storage().then(set).catch(failure);
+    });
   }
   async function open(e: Entry) {
     wait(true);
@@ -184,6 +183,7 @@ export function Library({ close }: { close: () => void }) {
       setActiveLibraryId(e.id);
       store.setState({ meta: { ...store.getState().meta!, libraryId: e.id } });
       store.getState().commitState(e.edits, 'Library edits');
+      saveCurrentSession();
       close();
     } catch {
       failure();

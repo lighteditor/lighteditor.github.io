@@ -15,7 +15,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  verify:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
   build:
+    needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -25,20 +30,11 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - run: npm run typecheck
-      - run: VITE_BASE=/editor/ npm run build
-      - name: Assemble landing page at / and editor at /editor/
-        run: |
-          rm -rf pages
-          mkdir -p pages
-          cp -R landing/. pages/
-          cp -R dist pages/editor
-          rm -f pages/editor/_headers pages/editor/robots.txt
-          touch pages/.nojekyll
+      - run: npm run test:pages
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: pages
+          path: dist/pages
 
   deploy:
     environment:

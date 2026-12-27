@@ -266,7 +266,7 @@ export async function encode(
     const gmBlob = await new Promise<Blob | null>((ok) =>
       gmCanvas.toBlob(ok, 'image/jpeg', Math.min(0.88, Math.max(0.6, quality / 100))),
     );
-    if (!gmBlob) return primaryBlob;
+    if (!gmBlob) return null;
     const primaryBytes = new Uint8Array(await primaryBlob.arrayBuffer());
     const gmBytes = new Uint8Array(await gmBlob.arrayBuffer());
     const merged = encodeGainMapJpegBytes(primaryBytes, gmBytes, minLog2, maxLog2);

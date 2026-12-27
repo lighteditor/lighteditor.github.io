@@ -119,7 +119,8 @@ export function HelpModal() {
         <div className="modal-body">
           <p className="inspector-hint" style={{ fontSize: '0.8125rem' }}>
             Every edit runs locally in your browser. Your original file is never changed or
-            uploaded. Unfinished sessions are saved on this device until you open a new photo.
+            uploaded. The editor tries to save your last photo and edits in this browser. Close
+            photo clears the current session. Library copies remain until removed separately.
           </p>
           <p className="inspector-hint">
             Choose Split view and drag the divider across your photo. Select a filter’s name above
@@ -162,9 +163,11 @@ export function CatalogueModal() {
   const dialogRef = useRef<HTMLDivElement>(null);
   useDialogA11y(open, dialogRef, () => setOpen(false));
 
+  const presets = open ? ALL_TIER1_PRESETS : null;
+  const demos = open ? TIER2_DEMOS : null;
   const tier1Filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    let list = ALL_TIER1_PRESETS.filter((p) => {
+    let list = (presets ?? []).filter((p) => {
       if (tab === 'runnable' && !p.runnable) return false;
       if (tab === 'panels' && p.runnable) return false;
       if (q && !p.name.toLowerCase().includes(q) && !p.rawSettings.toLowerCase().includes(q)) {
@@ -176,13 +179,14 @@ export function CatalogueModal() {
     else if (sort === 'az') list = [...list].sort((a, b) => a.name.localeCompare(b.name));
     else list = [...list].sort((a, b) => b.date.localeCompare(a.date));
     return list;
-  }, [open, tab, query, sort]);
+  }, [presets, tab, query, sort]);
 
   const tier2Filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return TIER2_DEMOS;
-    return TIER2_DEMOS.filter((d) => d.caption.toLowerCase().includes(q));
-  }, [open, query]);
+    if (!demos) return [];
+    if (!q) return demos;
+    return demos.filter((d) => d.caption.toLowerCase().includes(q));
+  }, [demos, query]);
 
   if (!open) return null;
 
@@ -197,7 +201,7 @@ export function CatalogueModal() {
       <div className="modal wide" ref={dialogRef}>
         <div className="modal-header">
           <h2 id="cat-title" className="modal-title">
-            @ayitsphotography preset catalogue
+            Filter catalogue
           </h2>
           <button
             type="button"
@@ -210,6 +214,10 @@ export function CatalogueModal() {
         </div>
 
         <div className="modal-body">
+          <p className="inspector-hint">
+            Independent approximations of @ayitsphotography tutorials. Some settings were
+            unavailable. Play counts refer to the original reels when recorded.
+          </p>
           <div className="filter-strip-bar">
             <button
               type="button"
@@ -237,6 +245,10 @@ export function CatalogueModal() {
             </button>
           </div>
 
+          <p className="inspector-hint">
+            Independent approximations of @ayitsphotography tutorials. Some settings were
+            unavailable. Play counts refer to the original reels when recorded.
+          </p>
           <div className="filter-strip-bar">
             <input
               type="search"
@@ -253,7 +265,7 @@ export function CatalogueModal() {
                 onChange={(e) => setSort(e.target.value as 'new' | 'views' | 'az')}
               >
                 <option value="new">Newest first</option>
-                <option value="views">Most viewed</option>
+                <option value="views">Most played reels</option>
                 <option value="az">Look A–Z</option>
               </select>
             )}

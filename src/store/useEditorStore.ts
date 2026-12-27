@@ -20,6 +20,16 @@ import {
 export type { HistoryEntry, ToastMessage };
 
 let openSerial = 0;
+const sampleFiles = new WeakSet<File>();
+export function saveCurrentSession() {
+  const { photoBlob, meta, editState } = useEditorStore.getState();
+  scheduleSave(photoBlob, meta, editState, () => {
+    const current = useEditorStore.getState();
+    const message = 'Autosave failed. Export your photo before closing this tab.';
+    if (current.photoBlob === photoBlob && !current.toasts.some((t) => t.text === message))
+      current.showToast(message, 'error');
+  });
+}
 const MAX_HISTORY = 60;
 
 export const useEditorStore = create<EditorStore>((set, get) => ({
@@ -83,6 +93,26 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
 
   setMobileSheetOpen: (open) => set({ mobileSheetOpen: open }),
 
+  openSample: async () => {
+    if (get().meta || get().loadingText) return;
+    const id = ++openSerial;
+    set({ loadingText: 'Loading sample…' });
+    try {
+      const response = await fetch(import.meta.env.BASE_URL + 'sample.webp');
+      if (!response.ok) throw Error();
+      const file = new File([await response.blob()], 'Coffee.webp', { type: 'image/webp' });
+      if (id !== openSerial) return;
+      sampleFiles.add(file);
+      await get().openFile(file);
+      if (get().photoBlob === file) get().setActiveTool('adjust');
+    } catch {
+      if (id === openSerial) {
+        set({ loadingText: null });
+        get().showToast('Sample unavailable. Try again or open your own photo.', 'error');
+      }
+    }
+  },
+
   openFile: async (file, force = false) => {
     const current = get();
     if (!force && current.meta && current.hasUnsavedChanges) {
@@ -97,6 +127,7 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
         decoded.bitmap.close();
         return;
       }
+      if (sampleFiles.has(file)) decoded.meta.sample = true;
       const prevBitmap = get().bitmap;
       if (prevBitmap) prevBitmap.close();
       const fresh = createDefaultEditState();
@@ -128,7 +159,7 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
             : null,
         sessionRestored: false,
       });
-      scheduleSave(file, decoded.meta, fresh);
+      saveCurrentSession();
     } catch (err) {
       if (reqId !== openSerial) return;
       const msg =
@@ -149,8 +180,15 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
   cancelReplace: () => set({ confirmReplaceFile: null }),
 
   restoreSavedSession: async () => {
-    const saved = await loadSession();
-    if (get().meta || get().loadingText) return;
+    const id = openSerial;
+    const saved = await loadSession(() => {
+      if (id === openSerial && !get().toasts.some((t) => t.kind === 'error'))
+        get().showToast(
+          'Could not read your saved session. Check browser storage before opening another photo.',
+          'error',
+        );
+    });
+    if (id !== openSerial || get().meta || get().loadingText) return;
     if (!saved || (saved.meta.sample && editStatesEqual(saved.editState, createDefaultEditState())))
       return;
     try {
@@ -158,7 +196,7 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
         decodePhotoBlob(saved.blob, saved.meta.name, saved.meta.mimeType),
         loadCatalogue(),
       ]);
-      if (get().meta || get().loadingText) {
+      if (id !== openSerial || get().meta || get().loadingText) {
         decoded.bitmap.close();
         return;
       }
@@ -195,16 +233,30 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
   },
 
   discardSession: async () => {
-    openSerial++;
+    const id = ++openSerial;
     clearPendingSave();
     const current = get();
-    if (current.bitmap) current.bitmap.close();
-    await clearSession();
+    set({ loadingText: 'Closing photo…' });
+    const cleared = await clearSession();
+    if (id !== openSerial) return;
+    if (!cleared) {
+      set({ loadingText: null });
+      get().showToast(
+        'Could not clear the saved session. Check browser storage and try again.',
+        'error',
+      );
+      return;
+    }
+    current.bitmap?.close();
     const fresh = createDefaultEditState();
     set({
       developed: null,
       developing: false,
       loadingText: null,
+      mobileSheetOpen: false,
+      comparing: false,
+      confirmReplaceFile: null,
+      zoom: 'fit',
       photoBlob: null,
       bitmap: null,
       previewSource: null,
@@ -240,7 +292,7 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
       historyIndex: nextIdx,
       hasUnsavedChanges: !editStatesEqual(cloned, createDefaultEditState()),
     });
-    scheduleSave(state.photoBlob, state.meta, cloned);
+    saveCurrentSession();
   },
 
   previewAdjust: (key, value) => {
@@ -269,7 +321,7 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
       state.commitState({ ...state.editState, filter: null }, 'Original filter');
       return;
     }
-    const currentIntensity = state.editState.filter?.intensity || 100;
+    const currentIntensity = state.editState.filter?.intensity ?? 100;
     state.commitState(
       {
         ...state.editState,
@@ -428,7 +480,7 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
         ? state.selectedTextId
         : (cloned.texts[0]?.id ?? null),
     });
-    scheduleSave(state.photoBlob, state.meta, cloned);
+    saveCurrentSession();
   },
 
   redo: () => {
@@ -445,7 +497,7 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
         ? state.selectedTextId
         : (cloned.texts[0]?.id ?? null),
     });
-    scheduleSave(state.photoBlob, state.meta, cloned);
+    saveCurrentSession();
   },
 
   jumpToHistory: (index) => {
@@ -460,7 +512,7 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
         ? state.selectedTextId
         : (cloned.texts[0]?.id ?? null),
     });
-    scheduleSave(state.photoBlob, state.meta, cloned);
+    saveCurrentSession();
   },
 
   setZoom: (zoom) => set({ zoom }),

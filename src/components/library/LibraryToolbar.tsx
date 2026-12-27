@@ -110,12 +110,7 @@ export function LibraryToolbar(props: LibraryToolbarProps) {
           try {
             const existingIds = new Set(items.map((x) => x.id));
             const { imported, skipped, invalid } = await readLibraryBackup(file, existingIds);
-            for (const rec of imported) {
-              await storage(rec as Entry, false);
-            }
-            if (imported.length) {
-              set((prev) => [...prev, ...(imported as Entry[])]);
-            }
+            if (imported.length) set(await storage(imported));
             notify(
               `Restored ${imported.length} photo${imported.length === 1 ? '' : 's'}` +
                 (skipped ? `, ${skipped} already present` : '') +
@@ -249,14 +244,21 @@ export function LibraryToolbar(props: LibraryToolbarProps) {
         <button
           className="btn-secondary"
           disabled={busy}
-          onClick={() =>
-            keepCurrent()
-              .then(async (e) => {
-                set(await storage());
-                select(e?.id);
-              })
-              .catch(failure)
-          }
+          onClick={async () => {
+            wait(true);
+            try {
+              const e = await keepCurrent();
+              if (!e) return;
+              set(await storage());
+              select(e.id);
+              notify('Current photo saved to the library.');
+            } catch (err) {
+              failure(err);
+              notify('Could not save the photo. Check available storage.');
+            } finally {
+              wait(false);
+            }
+          }}
         >
           Save current
         </button>

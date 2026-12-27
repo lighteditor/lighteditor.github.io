@@ -104,8 +104,15 @@ try {
   await p.keyboard.press('4');
   await p.keyboard.press('p');
   await p.keyboard.press('6');
+  await click('[title="Close library"]');
+  await click('[title=Library]');
+  await p.waitForSelector('.photo-cell:nth-child(2)');
   await p.getByLabel('Search library').fill('rating:>3 flag:pick label:red');
   assert.equal(await l('.photo-cell').count(), 1);
+  await button('Select all');
+  const selected=unzipSync(await download('Back up selection'));
+  assert.equal(JSON.parse(Buffer.from(selected['manifest.json']).toString('utf8')).entries.length, 1);
+  await button('Clear selection');
   await p.getByLabel('Search library').fill('');
   await button('Select all');
   await axe('library');

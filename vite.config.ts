@@ -27,6 +27,27 @@ const headers = (dev = false) => ({
   'Cross-Origin-Resource-Policy': 'same-origin',
   'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
 });
+function thirdPartyNotices() {
+  const lock = JSON.parse(readFileSync('package-lock.json', 'utf8'));
+  const notices = [
+    'Simple Photo Editor | Third-party materials',
+    'LightCraft 0.23.0: see lightcraft/NOTICE, LICENSE-MIT, LICENSE-APACHE and OFL files.',
+    'Face model files: see models/LICENSE. Inter is also covered by the SIL OFL.',
+    'Coffee sample: Rachel Michetti, courtesy of Pikolo Espresso Bar (CC0).',
+    'Filter catalogue references @ayitsphotography. No affiliation or endorsement is implied.',
+    'Runtime packages and their dependencies',
+  ];
+  for (const [path, pkg] of Object.entries(lock.packages) as [
+    string,
+    { dev?: boolean; optional?: boolean; version: string },
+  ][]) {
+    if (!path || pkg.dev || pkg.optional) continue;
+    const name = path.split('node_modules/').pop();
+    notices.push(name + ' ' + pkg.version + '\n' + readFileSync(resolve(path, 'LICENSE'), 'utf8'));
+  }
+  return notices.join('\n\n');
+}
+
 const wasm = '/lightcraft/lightcraft_web_bg.wasm';
 const emptyModule = resolve(process.cwd(), 'src/engine/emptyModule.ts');
 
@@ -66,7 +87,17 @@ export default defineConfig({
     {
       name: 'editor-http',
       apply: 'build',
+      transformIndexHtml(html) {
+        // GitHub Pages does not apply _headers. Use the same production policy
+        // except for frame-ancestors, which requires a real response header.
+        const policy = headers()['Content-Security-Policy'].replace("frame-ancestors 'none'; ", '');
+        return html.replace(
+          '<head>',
+          `<head>\n    <meta http-equiv="Content-Security-Policy" content="${policy}" />`,
+        );
+      },
       generateBundle() {
+        this.emitFile({ type: 'asset', fileName: 'third-party.txt', source: thirdPartyNotices() });
         this.emitFile({
           type: 'asset',
           fileName: '_headers',
@@ -83,7 +114,9 @@ export default defineConfig({
         if (existsSync(path))
           writeFileSync(
             path + '.br',
-            brotliCompressSync(readFileSync(path), { params: { [constants.BROTLI_PARAM_QUALITY]: 5 } }),
+            brotliCompressSync(readFileSync(path), {
+              params: { [constants.BROTLI_PARAM_QUALITY]: 5 },
+            }),
           );
       },
     },
@@ -93,7 +126,10 @@ export default defineConfig({
         server.middlewares.use((req, res, next) => {
           for (const [k, v] of Object.entries(headers())) res.setHeader(k, v);
           const path = req.url?.split('?')[0];
-          if (path?.startsWith('/assets/') && /^\/assets\/[\w.-]+-[\w-]{8}\.(js|css|woff2?)$/.test(path))
+          if (
+            path?.startsWith('/assets/') &&
+            /^\/assets\/[\w.-]+-[\w-]{8}\.(js|css|woff2?)$/.test(path)
+          )
             res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
           if (path !== wasm) return next();
           const file = server.config.root + '/' + server.config.build.outDir + wasm + '.br';

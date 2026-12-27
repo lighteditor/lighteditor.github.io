@@ -101,9 +101,10 @@ export async function runLibraryAction(ctx: LibraryActionContext): Promise<void>
         iccName: iccData?.name,
       });
     if (action === 'hdr') await hdr(photos, ev, { align: hdrAlign, deghost: hdrDeghost });
-    if (action === 'backup') {
-      await exportLibraryBackup(items, notify);
-      notify('Backed up ' + items.length + ' library photos.');
+    if (action === 'backup' || action === 'backup-selected') {
+      const selection = action === 'backup' ? items : photos;
+      await exportLibraryBackup(selection, notify);
+      notify('Backup download started for ' + selection.length + ' library photos.');
       return;
     }
     if (action === 'migrate') {

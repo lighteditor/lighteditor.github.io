@@ -36,6 +36,7 @@ export function CanvasStage({ onOpenPhoto, split }: CanvasStageProps) {
   const zoom = useEditorStore((s) => s.zoom);
   const comparing = useEditorStore((s) => s.comparing);
   const loadingText = useEditorStore((s) => s.loadingText);
+  const openSample = useEditorStore((s) => s.openSample);
   const openFile = useEditorStore((s) => s.openFile);
   const selectedTextId = useEditorStore((s) => s.selectedTextId);
   const selectText = useEditorStore((s) => s.selectText);
@@ -318,8 +319,17 @@ export function CanvasStage({ onOpenPhoto, split }: CanvasStageProps) {
             <button type="button" className="btn-primary" onClick={onOpenPhoto}>
               Open photo
             </button>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={openSample}
+              disabled={!!loadingText}
+            >
+              Try a sample photo
+            </button>
             <p className="empty-hint">
-              JPEG, PNG, WebP, TIFF or RAW. Your photo stays on this device.
+              JPEG, PNG, WebP, TIFF or supported RAW. This browser remembers your last photo. Use
+              Close photo to clear it.
             </p>
           </div>
         ) : (

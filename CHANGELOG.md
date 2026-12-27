@@ -2,7 +2,14 @@
 
 Notable changes to this repository are documented below based on its git history.
 
-## Unreleased
+## 2026-12-27
+
+- Added an editable sample, explicit session deletion and failure messages for browser storage.
+- Preserved filter state, face labels and version history in library backups. Added selection backups and atomic restore with matching archive limits.
+- Checked export capabilities before download and documented the 8-bit render pipeline.
+- Separated the landing assets, added build-time notices and a production HTML content policy, and gated deployment on CI and a Pages browser test.
+
+## Earlier changes
 
 ### Added
 - React `ErrorBoundary` component and global `error` / `unhandledrejection` handlers wired to `src/engine/logger.ts`.

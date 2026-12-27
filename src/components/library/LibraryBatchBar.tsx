@@ -110,6 +110,14 @@ export function LibraryBatchBar(props: LibraryBatchBarProps) {
       {selectedEntries.length > 0 && (
         <>
           <span>{selectedEntries.length} selected</span>
+          <button
+            type="button"
+            className="btn-secondary"
+            disabled={busy}
+            onClick={() => void run('backup-selected')}
+          >
+            Back up selection
+          </button>
           {selectedEntries.length > 1 && (
             <>
               <button

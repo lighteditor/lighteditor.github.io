@@ -9,7 +9,7 @@ import controlSpecs from '../data/controls.json';
 import { flatten } from '../engine/presetFiles';
 import { runJsonlBatch, type CommandContext } from '../engine/commandRegistry';
 import { change } from '../engine/developHelpers';
-import { TOOLS } from './LeftPanel';
+import { TOOLS } from './tools';
 import { useDialogA11y } from './useDialogA11y';
 
 type CommandItem = {
@@ -296,14 +296,16 @@ export function CommandPalette({
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && filtered[0]) {
                     e.preventDefault();
-                    void loadCatalogue().finally(() => {
-                      const target = filtered[0];
-                      target.run();
-                      if (target.id !== 'jsonl') {
-                        setQuery('');
-                        setOpen(false);
-                      }
-                    });
+                    void loadCatalogue()
+                      .catch(() => showToast('Catalogue unavailable', 'error'))
+                      .then(() => {
+                        const target = filtered[0];
+                        target.run();
+                        if (target.id !== 'jsonl') {
+                          setQuery('');
+                          setOpen(false);
+                        }
+                      });
                   }
                 }}
               />
