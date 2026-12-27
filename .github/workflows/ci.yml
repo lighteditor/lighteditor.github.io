@@ -47,7 +47,7 @@ jobs:
           path: test-results/*.png
           if-no-files-found: ignore
           retention-days: 5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         if: success() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           path: dist/pages
