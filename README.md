@@ -36,7 +36,7 @@ flowchart LR
 - **Docker production server:** `docker compose up --build` serves the built app at `http://localhost:8080` using [`Dockerfile`](Dockerfile) and [`docker/nginx.conf`](docker/nginx.conf) (with `application/wasm`, Brotli `.wasm.br` negotiation, cache headers, security headers, and a `/healthz` container health-check endpoint). Enable the commented HSTS line in `docker/nginx.conf` only behind HTTPS where all subdomains support TLS.
 - **Docker dev server:** `docker compose --profile dev up dev` starts Vite on `http://localhost:5173`.
 - **Dev Container:** Open the repository in VS Code / Codespaces to use [`.devcontainer/devcontainer.json`](.devcontainer/devcontainer.json) (Node 22, automatic `npm ci`, ESLint + Prettier extensions, forwarded ports `5173` and `4173`).
-- **Environment variables:** Copy [`.env.example`](.env.example) if you need to override `CHROME_CHANNEL` or `EDITOR_URL` for browser verification scripts.
+- **Environment variables:** Copy [`.env.example`](.env.example) if you need to override `VITE_BASE`, `CHROME_CHANNEL`, `EDITOR_URL`, `PAGES_URL`, or `GITHUB_SHA` for builds, browser verification, or release smoke scripts.
 
 ## One editing surface
 
