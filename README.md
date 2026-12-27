@@ -63,17 +63,24 @@ The left rail chooses the inspector. On mobile, swipe along the bottom tool list
 
 ## Verification and hosting
 
-Use Node 22.12 or newer, Chrome and OpenSSL. Available scripts:
+Use Node 22.12 or newer, Chrome and OpenSSL. Run `npm ci` before starting. For release checks, install the two additional Playwright engines with `npx playwright install --with-deps firefox webkit`.
+
+Run `npm run test:watch` during development. To enable the repository's Git hooks in a fresh clone, run `git config --local core.hooksPath .githooks` after checking for existing hooks. Pre-commit runs lint, formatting, TypeScript and unit tests. Pre-push runs the dependency audit, production build, headers, rendering and Pages smoke tests. These hooks check the working tree. GitHub separately checks the committed revision in a clean checkout.
 
 - `npm run lint` / `npm run format:check` — ESLint and Prettier enforcement.
 - `npm run typecheck` — strict TypeScript check (`tsc -b --noEmit`).
 - `npm test` / `npm run test:coverage` — Node unit, binary, model, CLI, and MCP tests (with built-in coverage report).
 - `npm run test:mutation` — runs deliberate fault injection against `tests/math.test.ts`.
-- `npm run check` — full pipeline: lint, format check, typecheck, unit tests, mutation tests, production build, local TLS/Brotli header verification, render checks, browser/axe/CSP checks, and end-to-end workflow tests.
+- `npm run check` — editor checks including lint, format check, typecheck, unit tests, mutation tests, production build, local TLS/Brotli header verification, render checks, browser/axe/CSP checks, and end-to-end workflow tests.
+- `npm run test:release` builds the Pages site, tests its routes, checks internal links and licence notices, and exercises Chrome, Firefox and WebKit at desktop and phone widths. Chrome checks all export options, including disabled encoders. Pixel and layout checks use a generated image. WebKit coverage does not replace testing Safari on Apple devices.
+- `npm run check:release` runs the audit, editor checks and release tests. The landing and editor HTML limits are 48 and 10 KiB. Initial editor JavaScript has a 420 KiB uncompressed budget and each landing screenshot has a 128 KiB budget. These size checks do not measure real-user latency.
+- The licence check flags new licence types and missing notices. Commercial distribution still requires a review of ownership, permissions, photographs and the preset catalogue.
 
-GitHub Actions (`.github/workflows/ci.yml`) runs `npm audit --audit-level=high`, lint, format check, typecheck, coverage, mutation tests, build, and HTTPS header verification on main through the Pages workflow and on pull requests to main. The Pages artifact must also pass the desktop and mobile smoke tests before deployment. Dependabot (`.github/dependabot.yml`) checks npm and GitHub Actions weekly.
+Pull requests and Pages releases use the same [verification workflow](.github/workflows/ci.yml). CI fails on lint warnings, high or critical dependency advisories, failed tests or missing browser engines. Only a successful run on `main` can upload the tested `dist/pages` directory. The [Pages workflow](.github/workflows/pages.yml) requires that successful job for automatic and manual deployments. Only the deploy job receives Pages write access. Dependabot checks npm and GitHub Actions weekly.
 
-GitHub Pages deployment is automated via `.github/workflows/pages.yml`, which builds `dist/` from source on pushes to `main` and deploys it with `actions/deploy-pages` (no compiled build artifacts need to be committed to `main`). Note that GitHub Pages does not apply `_headers`; use Docker/nginx or a host that honors `_headers` when enforcing custom CSP/COOP/CORP headers on all responses.
+After deployment, the live smoke check verifies the commit in `/revision.txt`, landing page, editor entry script and sample. A failed live check marks the run red after publication. To roll back, identify the last successful run, revert the offending change on a branch and merge the tested revert to `main`. Confirm the new revision and smoke check. Do not publish an untested rebuild.
+
+GitHub Pages deployment is automated via `.github/workflows/pages.yml`, which builds `dist/pages/` from source on pushes to `main` and deploys it with `actions/deploy-pages` (no compiled build artifacts need to be committed to `main`). Note that GitHub Pages does not apply `_headers`; use Docker/nginx or a host that honors `_headers` when enforcing custom CSP/COOP/CORP headers on all responses.
 
 Use `npm run preview` after building, then `node tests/measure.mjs` in a second terminal for desktop and throttled mobile traces. Set `EDITOR_URL` (see [`.env.example`](.env.example)) to override the preview address.
 

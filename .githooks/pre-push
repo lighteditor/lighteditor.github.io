@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+npm audit --audit-level=high
+npm run build
+node tests/headers.mjs
+node tests/render.mjs
+npm run test:pages
