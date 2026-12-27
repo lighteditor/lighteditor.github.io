@@ -48,8 +48,8 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
     await locator('.tt').click();
     assert.equal(await locator('html').getAttribute('data-theme'), 'dark');
-    await locator('.stage').first().click();
-    assert.ok(await locator('.stage input').first().isChecked());
+    await page.getByRole('tab', { name: 'Library' }).click();
+    assert.ok(await locator('#p-lib').isVisible());
     await locator('.ba input').press('ArrowRight');
     assert.equal(await locator('.ba').evaluate((el) => el.style.getPropertyValue('--p')), '51%');
     await page.getByRole('link', { name: 'Try a sample photo' }).click();

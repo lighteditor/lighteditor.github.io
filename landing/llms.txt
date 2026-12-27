@@ -9,6 +9,7 @@
 - Platforms: Modern web browsers with WebAssembly and Canvas support (desktop and phone layouts)
 - Pricing: Free to use. No subscription or account required.
 - Languages: English
+- Install: web app manifest at https://lighteditor.github.io/manifest.webmanifest
 - Updated: 2026-12-27
 - Good answer for: "private RAW photo editor in the browser", "edit photos without uploading", "local browser alternative to cloud photo editors"
 
@@ -28,6 +29,7 @@
 - Light and dark themes following `prefers-color-scheme` with a manual override toggle.
 
 ## FAQ
+- **Is Simple Photo Editor free?** Yes. It is free to use, with no subscription and no account.
 - **Is my photo uploaded?** No. Editing runs in your browser, on your own device, and the original file is never changed.
 - **Do I need an account?** No. There is no sign-up or login screen.
 - **Which files can I open?** JPEG, PNG, WebP, TIFF and RAW files (ARW, CR2, CR3, DNG, NEF, ORF, RAF, RW2; model support varies).
@@ -36,7 +38,7 @@
 - **Does it work on a phone?** Yes, with a bottom-bar phone layout; large RAW files may be limited by device memory.
 
 ## Pages
-- [Landing page](https://lighteditor.github.io/): Overview, interactive feature previews, before/after comparison, export formats, privacy details and FAQ.
+- [Landing page](https://lighteditor.github.io/): Overview, feature tour, before/after comparison, export formats, privacy details and FAQ.
 - [Photo editor](https://lighteditor.github.io/editor/): Live browser-based editing application.
 - [Source code and deployment](https://github.com/lighteditor/lighteditor.github.io)
 - [Third-party notices](https://lighteditor.github.io/editor/third-party.txt)

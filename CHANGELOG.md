@@ -2,6 +2,11 @@
 
 Notable changes to this repository are documented below based on its git history.
 
+## Unreleased
+
+- Redesigned the landing page with scroll and entrance motion, a pause control, light and dark themes, a web app manifest and expanded FAQ markup.
+- Added static and browser tests for the landing page (`tests/landing.test.ts`, `tests/landing.mjs`).
+
 ## 2026-12-27
 
 - Added an editable sample, explicit session deletion and failure messages for browser storage.

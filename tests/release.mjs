@@ -111,6 +111,15 @@ async function journey(browser, engine, width) {
     if (engine === 'chrome') {
       await p.addInitScript({ path: 'node_modules/axe-core/axe.min.js' });
       await p.goto(origin + '/');
+      // Audit the settled page, not a frame of the entrance animation.
+      await p.evaluate(() =>
+        Promise.all(
+          document
+            .getAnimations()
+            .filter((a) => a.effect.getComputedTiming().endTime !== Infinity)
+            .map((a) => a.finished),
+        ),
+      );
       const violations = await p.evaluate(async () =>
         (await window.axe.run()).violations.map((v) => [v.id, v.nodes[0].target]),
       );

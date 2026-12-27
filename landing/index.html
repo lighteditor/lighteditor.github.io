@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'"
     />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -20,8 +20,11 @@
       name="description"
       content="Crop, retouch and color grade photos for free in your browser. Open JPEG, PNG, WebP, TIFF and supported RAW files. No uploads or account required."
     />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
     <meta name="referrer" content="no-referrer" />
-    <meta name="theme-color" content="#FFFFFF" />
+    <meta name="theme-color" content="#F9F9FA" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="canonical" href="https://lighteditor.github.io/" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://lighteditor.github.io/" />
@@ -31,6 +34,8 @@
       content="Crop, retouch and color grade photos for free in your browser. Open JPEG, PNG, WebP, TIFF and supported RAW files. No uploads or account required."
     />
     <meta property="og:image" content="https://lighteditor.github.io/og.png" />
+    <meta property="og:image:alt" content="The Simple Photo Editor window with a photo of an espresso cup and adjustment sliders" />
+    <meta property="og:site_name" content="Simple Photo Editor" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -40,482 +45,118 @@
       content="Crop, retouch and color grade photos for free in your browser. Open JPEG, PNG, WebP, TIFF and supported RAW files. No uploads or account required."
     />
     <meta name="twitter:image" content="https://lighteditor.github.io/og.png" />
-
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@graph": [
-          {
-            "@type": "Organization",
-            "@id": "https://lighteditor.github.io/#org",
-            "name": "Simple Photo Editor",
-            "url": "https://lighteditor.github.io/",
-            "logo": "https://lighteditor.github.io/app-icon.png",
-            "sameAs": ["https://github.com/lighteditor/lighteditor.github.io"]
-          },
-          {
-            "@type": "WebSite",
-            "@id": "https://lighteditor.github.io/#site",
-            "url": "https://lighteditor.github.io/",
-            "name": "Simple Photo Editor",
-            "inLanguage": "en",
-            "publisher": { "@id": "https://lighteditor.github.io/#org" }
-          },
-          {
-            "@type": "WebApplication",
-            "@id": "https://lighteditor.github.io/#app",
-            "name": "Simple Photo Editor",
-            "alternateName": ["Simple Photo Editor", "LightEditor"],
-            "url": "https://lighteditor.github.io/editor/",
-            "description": "Crop, retouch and color grade photos for free in your browser. Open JPEG, PNG, WebP, TIFF and supported RAW files. No uploads or account required.",
-            "applicationCategory": "MultimediaApplication",
-            "operatingSystem": "Web browser",
-            "browserRequirements": "Modern browser with WebAssembly and Canvas support",
-            "inLanguage": "en",
-            "image": "https://lighteditor.github.io/og.png",
-            "screenshot": "https://lighteditor.github.io/og.png",
-            "about": [
-              {
-                "@type": "Thing",
-                "name": "Image editing",
-                "sameAs": "https://en.wikipedia.org/wiki/Image_editing"
-              },
-              {
-                "@type": "Thing",
-                "name": "Raw image format",
-                "sameAs": "https://en.wikipedia.org/wiki/Raw_image_format"
-              }
-            ],
-            "audience": {
-              "@type": "PeopleAudience",
-              "audienceType": "Photographers and anyone who wants to edit photos privately in a browser"
-            },
-            "offers": {
-              "@type": "Offer",
-              "price": "0",
-              "priceCurrency": "USD",
-              "description": "No subscription or account required; editing runs locally in your browser."
-            },
-            "featureList": [
-              "Opens JPEG, PNG, WebP, TIFF and RAW camera files locally without uploading.",
-              "Adjust exposure, contrast, shadows, vibrance, warmth, curves, HSL and color grading.",
-              "Retouch with heal, remove, clone, fill, red eye, pet eye and brush masks.",
-              "Preview 209 filters and set filter strength before exporting.",
-              "Export an 8-bit render to JPEG, PNG, TIFF or flat PSD. Browser encoding support varies.",
-              "Organize a local browser library with ZIP backup and restore up to 512 MB."
-            ],
-            "datePublished": "2026-12-24",
-            "dateModified": "2026-12-27",
-            "sameAs": ["https://github.com/lighteditor/lighteditor.github.io"],
-            "publisher": { "@id": "https://lighteditor.github.io/#org" },
-            "author": { "@id": "https://lighteditor.github.io/#org" }
-          },
-          {
-            "@type": "FAQPage",
-            "@id": "https://lighteditor.github.io/#faq",
-            "mainEntity": [
-              {
-                "@type": "Question",
-                "name": "Is my photo uploaded?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "No. Editing runs in your browser, on your own device, and the original file is never changed. The editor tries to save the last photo and its edits in this browser. On a shared device, use Close photo to clear that session and remove any separate library copies."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Do I need an account?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "No. There is no sign-up or login screen. You open the editor, choose a photo or drag one onto the page, and start editing. Because there is no account, nothing follows you to another computer or browser unless you export a backup and restore it there."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Which files can I open?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "The editor opens JPEG, PNG, WebP, TIFF and supported RAW files. You can drag a file onto the page or use the Open photo button. If a file will not open, it may be damaged or a variant the editor cannot decode, so try exporting it as JPEG or PNG first."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Does it open RAW files from my camera?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "It accepts RAW files with extensions such as ARW, CR2, CR3, DNG, NEF, ORF, RAF and RW2. Support can differ between camera models, even with the same extension, so try one of your own files before you depend on it. Keep the original RAW file as your master copy."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Which formats can I export?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Choose JPEG, PNG, TIFF, flat PSD or a supported browser format such as WebP, AVIF or JPEG XL. The HDR, HDR JPEG, DNG and higher-precision TIFF options start from an 8-bit edit. They cannot recover original sensor data or extra dynamic range."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Where is my library stored?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "In this browser, on this device. The editor keeps your library local. Clearing your browsing data for this site, using a private window or running low on storage can remove it, so keep your original photos and export a backup of anything you cannot afford to lose."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Does it work on a phone?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "The editor has a phone layout with the tools along the bottom of the screen. Large photos and RAW files need a lot of memory, so an older phone may struggle with them. Try it with a typical photo from your camera roll before starting a long editing session."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "How do I back up my library?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Open Library and choose Backup library to download a ZIP file. To move to another computer or browser, open Library there and choose Restore backup. Each ZIP can hold up to 512 MB and 4,999 photos. For larger libraries, select a group of photos and choose Back up selection. Keep original files and exported copies separately. Save your current edit to the library before making a backup."
-                }
-              }
-            ]
-          }
-        ]
-      }
-    </script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://lighteditor.github.io/#org","name":"Simple Photo Editor","url":"https://lighteditor.github.io/","logo":"https://lighteditor.github.io/app-icon.png","sameAs":["https://github.com/lighteditor/lighteditor.github.io"]},{"@type":"WebSite","@id":"https://lighteditor.github.io/#site","url":"https://lighteditor.github.io/","name":"Simple Photo Editor","inLanguage":"en","publisher":{"@id":"https://lighteditor.github.io/#org"}},{"@type":"WebApplication","@id":"https://lighteditor.github.io/#app","name":"Simple Photo Editor","alternateName":"LightEditor","url":"https://lighteditor.github.io/editor/","description":"Crop, retouch and color grade photos for free in your browser. Open JPEG, PNG, WebP, TIFF and supported RAW files. No uploads or account required.","applicationCategory":"MultimediaApplication","operatingSystem":"Web browser","browserRequirements":"Modern browser with WebAssembly and Canvas support","inLanguage":"en","image":"https://lighteditor.github.io/og.png","screenshot":["https://lighteditor.github.io/media/editor.webp","https://lighteditor.github.io/media/adjust.webp","https://lighteditor.github.io/media/retouch.webp","https://lighteditor.github.io/media/export.webp"],"about":[{"@type":"Thing","name":"Image editing","sameAs":"https://en.wikipedia.org/wiki/Image_editing"},{"@type":"Thing","name":"Raw image format","sameAs":"https://en.wikipedia.org/wiki/Raw_image_format"}],"audience":{"@type":"PeopleAudience","audienceType":"Photographers and anyone who wants to edit photos privately in a browser"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD","description":"No subscription or account required; editing runs locally in your browser."},"featureList":["Opens JPEG, PNG, WebP, TIFF and RAW camera files locally without uploading.","Adjust exposure, contrast, shadows, vibrance, warmth, curves, HSL and color grading.","Retouch with heal, remove, clone, fill, red eye, pet eye and brush masks.","Preview 209 filters and set filter strength before exporting.","Export an 8-bit render to JPEG, PNG, TIFF or flat PSD. Browser encoding support varies.","Organize a local browser library with ZIP backup and restore up to 512 MB."],"datePublished":"2026-12-24","dateModified":"2026-12-27","sameAs":["https://github.com/lighteditor/lighteditor.github.io"],"publisher":{"@id":"https://lighteditor.github.io/#org"},"author":{"@id":"https://lighteditor.github.io/#org"},"isAccessibleForFree":true},{"@type":"FAQPage","@id":"https://lighteditor.github.io/#faq","mainEntity":[{"@type":"Question","name":"Is Simple Photo Editor free?","acceptedAnswer":{"@type":"Answer","text":"Yes. It is free to use, with no subscription and no account. You open the editor in a modern web browser and there is nothing to install."}},{"@type":"Question","name":"Is my photo uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. Editing runs in your browser, on your own device, and the original file is never changed. The editor tries to save the last photo and its edits in this browser. On a shared device, use Close photo to clear that session and remove any separate library copies."}},{"@type":"Question","name":"Do I need an account?","acceptedAnswer":{"@type":"Answer","text":"No. There is no sign-up or login screen. You open the editor, choose a photo or drag one onto the page, and start editing. Because there is no account, nothing follows you to another computer or browser unless you export a backup and restore it there."}},{"@type":"Question","name":"Which files can I open?","acceptedAnswer":{"@type":"Answer","text":"The editor opens JPEG, PNG, WebP, TIFF and supported RAW files. You can drag a file onto the page or use the Open photo button. If a file will not open, it may be damaged or a variant the editor cannot decode, so try exporting it as JPEG or PNG first."}},{"@type":"Question","name":"Does it open RAW files from my camera?","acceptedAnswer":{"@type":"Answer","text":"It accepts RAW files with extensions such as ARW, CR2, CR3, DNG, NEF, ORF, RAF and RW2. Support can differ between camera models, even with the same extension, so try one of your own files before you depend on it. Keep the original RAW file as your master copy."}},{"@type":"Question","name":"Which formats can I export?","acceptedAnswer":{"@type":"Answer","text":"Choose JPEG, PNG, TIFF, flat PSD or a supported browser format such as WebP, AVIF or JPEG XL. The HDR, HDR JPEG, DNG and higher-precision TIFF options start from an 8-bit edit. They cannot recover original sensor data or extra dynamic range."}},{"@type":"Question","name":"Where is my library stored?","acceptedAnswer":{"@type":"Answer","text":"In this browser, on this device. The editor keeps your library local. Clearing your browsing data for this site, using a private window or running low on storage can remove it, so keep your original photos and export a backup of anything you cannot afford to lose."}},{"@type":"Question","name":"Does it work on a phone?","acceptedAnswer":{"@type":"Answer","text":"The editor has a phone layout with the tools along the bottom of the screen. Large photos and RAW files need a lot of memory, so an older phone may struggle with them. Try it with a typical photo from your camera roll before starting a long editing session."}},{"@type":"Question","name":"How do I back up my library?","acceptedAnswer":{"@type":"Answer","text":"Open Library and choose Backup library to download a ZIP file. To move to another computer or browser, open Library there and choose Restore backup. Each ZIP can hold up to 512 MB and 4,999 photos. For larger libraries, select a group of photos and choose Back up selection. Keep original files and exported copies separately. Save your current edit to the library before making a backup."}}]}]}</script>
     <link rel="stylesheet" href="/site.css" />
   </head>
-  <body>
-    <a class="skip" href="#main">Skip to content</a>
-    <header>
-      <nav class="w" aria-label="Main">
-        <a class="logo" href="#main" aria-label="Simple Photo Editor home"
-          ><img src="/app-icon.png" width="40" height="40" alt="" /><span
-            >Simple Photo Editor</span
-          ></a
-        >
-        <a class="nl" href="#features">Features</a><a class="nl" href="#privacy">Privacy</a
-        ><a class="nl" href="#faq">FAQ</a> <button class="tt" type="button" hidden>Dark</button
-        ><a class="pill primary" href="/editor/">Open editor</a>
-      </nav>
-    </header>
-    <main id="main">
-      <div class="w hero">
-        <div>
-          <p class="eyebrow">Free to use · No account required</p>
-          <h1>Edit photos in your browser.</h1>
-          <p class="lead">
-            Crop, retouch and adjust color without uploading a photo. Your files stay on your
-            device.
-          </p>
-          <div class="row">
-            <a class="pill primary" href="/editor/">Open editor</a
-            ><a class="pill outline" href="/editor/?demo=coffee">Try a sample photo</a>
-          </div>
-          <p class="support">JPEG, PNG, WebP, TIFF and supported RAW files</p>
-        </div>
-        <div class="shot">
-          <img
-            src="/media/editor.webp"
-            width="1440"
-            height="900"
-            alt="The editor with a photo of an espresso cup open and the Adjust panel on the right"
-            fetchpriority="high"
-          />
-        </div>
-      </div>
-      <section id="features" class="w shelves" aria-label="What do you want to do?">
-        <h2 class="hint">Select a photo to preview the tool.</h2>
-        <article class="item" id="fix">
-          <label class="stage"
-            ><input type="checkbox" aria-label="Preview Adjust" /><i class="p-cat"></i
-            ><b>Preview Adjust</b
-            ><img
-              class="go"
-              src="/media/adjust.webp"
-              width="1100"
-              height="688"
-              alt="The Adjust panel with exposure, contrast, shadows, vibrance and warmth changed"
-              loading="lazy"
-          /></label>
-          <h3>Fix light and color</h3>
-          <p>
-            Adjust exposure, contrast, shadows, vibrance and warmth with sliders. Auto light and
-            B&amp;W are one click away, and you can hold Compare to see the original.
-          </p>
-          <ul class="tags">
-            <li>Adjust</li>
-            <li>Auto light</li>
-          </ul>
-        </article>
-        <article class="item" id="retouch">
-          <label class="stage"
-            ><input type="checkbox" aria-label="Preview Retouch" /><i class="p-camera"></i
-            ><b>Preview Retouch</b
-            ><img
-              class="go"
-              src="/media/retouch.webp"
-              width="1100"
-              height="688"
-              alt="The Retouch panel with the Heal tool, size and feather sliders"
-              loading="lazy"
-          /></label>
-          <h3>Retouch and mask</h3>
-          <p>
-            Heal, remove, clone and fill, or fix red eye and pet eye. Masks let you brush a change
-            onto one part of the photo and leave the rest alone.
-          </p>
-          <ul class="tags">
-            <li>Heal and clone</li>
-            <li>Masks</li>
-          </ul>
-        </article>
-        <article class="item" id="look">
-          <label class="stage"
-            ><input type="checkbox" aria-label="Preview a filter" /><i class="p-cup"></i
-            ><b>Preview a filter</b><i class="go p-cup fx"></i
-          ></label>
-          <h3>Apply a look</h3>
-          <p>
-            Preview 209 filters on your own photo, then set how strong the one you pick should be.
-            Browse by film, warm, cool or mood.
-          </p>
-          <ul class="tags">
-            <li>209 filters</li>
-            <li>Film</li>
-          </ul>
-        </article>
-        <article class="item" id="export">
-          <label class="stage"
-            ><input type="checkbox" aria-label="Preview Export" /><i class="p-cat"></i
-            ><b>Preview Export</b
-            ><img
-              class="go"
-              src="/media/export.webp"
-              width="1100"
-              height="688"
-              alt="The Export photo dialog listing file formats and a quality slider"
-              loading="lazy"
-          /></label>
-          <h3>Export a copy</h3>
-          <p>
-            Set the output size and quality, add an optional watermark and download a copy. Browser
-            support varies by format.
-          </p>
-          <ul class="tags">
-            <li>JPEG and PNG</li>
-            <li>Watermark</li>
-          </ul>
-        </article>
-      </section>
-      <section id="compare" class="w split">
-        <div>
-          <h2><b>Compare</b>What can a few sliders change?</h2>
-          <p class="note">
-            Drag to compare. This edit was made in the editor: exposure +12, contrast +20, shadows
-            +30, vibrance +35, warmth +18.
-          </p>
-        </div>
-        <div>
-          <div class="ba">
-            <img
-              src="/editor/sample.webp"
-              width="820"
-              height="548"
-              alt="Espresso cup before editing"
-              loading="lazy"
-            /><img
-              src="/media/after.webp"
-              width="820"
-              height="548"
-              alt="Espresso cup after editing: brighter and warmer"
-              class="after"
-              loading="lazy"
-            /><span class="bar"></span><span class="tag l">Before</span
-            ><span class="tag r">After</span
-            ><input
-              type="range"
-              min="0"
-              max="100"
-              value="50"
-              aria-label="Before and after comparison position"
-            />
-          </div>
-        </div>
-      </section>
-      <section id="how" class="w split">
-        <div>
-          <h2><b>Steps</b>How does it work?</h2>
-        </div>
-        <div>
-          <details>
-            <summary>Open a photo</summary>
-            <p>Choose a file or drop it onto the page.</p>
-          </details>
-          <details>
-            <summary>Edit it</summary>
-            <p>Your original stays as it was. Undo, or compare with the original at any point.</p>
-          </details>
-          <details>
-            <summary>Export a copy</summary>
-            <p>Pick a format and size, then save the new file to your device.</p>
-          </details>
-        </div>
-      </section>
-      <section id="privacy" class="w split">
-        <div>
-          <h2><b>Privacy</b>Where do your photos go?</h2>
-          <p class="note">They stay with you. Here is what that means in practice.</p>
-        </div>
-        <div>
-          <details>
-            <summary>On your device</summary>
-            <p>
-              Editing runs locally. Your original file stays untouched. GitHub Pages serves the site
-              and receives standard web requests. The editor includes no analytics or advertising
-              scripts.
-            </p>
-          </details>
-          <details>
-            <summary>In browser storage</summary>
-            <p>
-              The editor uses browser storage for your current photo and edits, the library, saved
-              fonts and preferences. People with access to this browser profile may see them.
-            </p>
-          </details>
-          <details>
-            <summary>What can remove it</summary>
-            <p>
-              Clearing this site's data deletes the saved session and library. Private windows
-              usually discard them when closed.
-            </p>
-          </details>
-          <details>
-            <summary>How to back up</summary>
-            <p>
-              Open Library, choose Save current, then Backup library, and keep the ZIP file. Restore
-              backup brings it back.
-            </p>
-          </details>
-        </div>
-      </section>
-      <section class="w split">
-        <div>
-          <h2><b>Formats</b>What can you export?</h2>
-        </div>
-        <div class="format-list">
-          <h3>Everyday formats</h3>
-          <p>
-            Download JPEG, PNG, TIFF or a flat PSD. The editor checks your browser for WebP, AVIF
-            and JPEG XL support.
-          </p>
-          <h3>Advanced formats</h3>
-          <p>
-            HDR JPEG, Radiance HDR, linear DNG and 16-bit or float TIFF start from an 8-bit render.
-            Keep your camera originals for full sensor detail.
-          </p>
-        </div>
-      </section>
-      <section id="faq" class="w split">
-        <div>
-          <h2><b>Questions</b>Common questions</h2>
-        </div>
-        <div>
-          <details>
-            <summary>Is my photo uploaded?</summary>
-            <p>
-              No. Editing runs in your browser, on your own device, and the original file is never
-              changed. The editor tries to save the last photo and its edits in this browser. On a
-              shared device, use Close photo to clear that session and remove any separate library
-              copies.
-            </p>
-          </details>
-          <details>
-            <summary>Do I need an account?</summary>
-            <p>
-              No. There is no sign-up or login screen. You open the editor, choose a photo or drag
-              one onto the page, and start editing. Because there is no account, nothing follows you
-              to another computer or browser unless you export a backup and restore it there.
-            </p>
-          </details>
-          <details>
-            <summary>Which files can I open?</summary>
-            <p>
-              The editor opens JPEG, PNG, WebP, TIFF and supported RAW files. You can drag a file
-              onto the page or use the Open photo button. If a file will not open, it may be damaged
-              or a variant the editor cannot decode, so try exporting it as JPEG or PNG first.
-            </p>
-          </details>
-          <details>
-            <summary>Does it open RAW files from my camera?</summary>
-            <p>
-              It accepts RAW files with extensions such as ARW, CR2, CR3, DNG, NEF, ORF, RAF and
-              RW2. Support can differ between camera models, even with the same extension, so try
-              one of your own files before you depend on it. Keep the original RAW file as your
-              master copy.
-            </p>
-          </details>
-          <details>
-            <summary>Which formats can I export?</summary>
-            <p>
-              Choose JPEG, PNG, TIFF, flat PSD or a supported browser format such as WebP, AVIF or
-              JPEG XL. The HDR, HDR JPEG, DNG and higher-precision TIFF options start from an 8-bit
-              edit. They cannot recover original sensor data or extra dynamic range.
-            </p>
-          </details>
-          <details>
-            <summary>Where is my library stored?</summary>
-            <p>
-              In this browser, on this device. The editor keeps your library local. Clearing your
-              browsing data for this site, using a private window or running low on storage can
-              remove it, so keep your original photos and export a backup of anything you cannot
-              afford to lose.
-            </p>
-          </details>
-          <details>
-            <summary>Does it work on a phone?</summary>
-            <p>
-              The editor has a phone layout with the tools along the bottom of the screen. Large
-              photos and RAW files need a lot of memory, so an older phone may struggle with them.
-              Try it with a typical photo from your camera roll before starting a long editing
-              session.
-            </p>
-          </details>
-          <details>
-            <summary>How do I back up my library?</summary>
-            <p>
-              Open Library and choose Backup library to download a ZIP file. To move to another
-              computer or browser, open Library there and choose Restore backup. Each ZIP can hold
-              up to 512 MB and 4,999 photos. For larger libraries, select a group of photos and
-              choose Back up selection. Keep original files and exported copies separately. Save
-              your current edit to the library before making a backup.
-            </p>
-          </details>
-        </div>
-      </section>
-      <div class="w end">
-        <div>
-          <h2>Try it with one of your photos</h2>
-          <a class="pill primary" href="/editor/">Open editor</a>
-        </div>
-      </div>
-    </main>
-    <footer>
-      <div class="w">
-        <div class="row">
-          <a href="#main">Back to top</a
-          ><a href="https://github.com/lighteditor/lighteditor.github.io">Source code</a
-          ><a href="https://github.com/lighteditor/lighteditor.github.io/issues">Report an issue</a
-          ><a href="/editor/third-party.txt">Third-party notices</a>
-        </div>
-        <p>© <span id="year">2026</span> Simple Photo Editor</p>
-        <p>
-          Built with LightCraft and Inter. Coffee photo by Rachel Michetti, courtesy of Pikolo
-          Espresso Bar. Cat by Stefan van der Walt and camera by Lav Varshney. Photos from the
-          scikit-image collection (CC0).
-        </p>
-      </div>
-    </footer>
-    <script src="/site.js" defer></script>
-  </body>
+<body>
+<svg class="defs" aria-hidden="true"><symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></symbol><symbol id="i-theme" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18zM12 3a9 9 0 0 1 0 18"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></symbol><symbol id="i-crop" viewBox="0 0 24 24"><path d="M7 3v14h14M3 7h14v14"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 8h9M17 8h3M4 16h3M11 16h9M15 6v4M9 14v4"/></symbol><symbol id="i-curve" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M4 20c8 0 8-16 16-16"/></symbol><symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></symbol><symbol id="i-detail" viewBox="0 0 24 24"><path d="M12 4l8 14H4zM12 10v4"/></symbol><symbol id="i-mask" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></symbol><symbol id="i-heal" viewBox="0 0 24 24"><path d="M5 15L15 5a3 3 0 0 1 4 4L9 19a3 3 0 0 1-4-4zM9 11l4 4"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 4l9 5-9 5-9-5zM3 14l9 5 9-5"/></symbol><symbol id="i-export" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v7h14v-7"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3"/></symbol></svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar"><nav class="wrap" aria-label="Main">
+<a class="logo" href="#main" aria-label="Simple Photo Editor home"><img src="/app-icon.png" width="28" height="28" alt=""><span>Simple Photo Editor</span></a>
+<div class="links"><a href="#features">Features</a><a href="#compare">Compare</a><a href="#tools">Tools</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a><a href="/editor/">Open editor</a></div>
+<button type="button" class="round motion" aria-label="Pause motion" hidden><svg class="i" aria-hidden="true"><use href="#i-pause"/></svg></button>
+<button type="button" class="round tt" aria-label="Switch theme" hidden><svg class="i" aria-hidden="true"><use href="#i-theme"/></svg></button>
+</nav></header>
+<main id="main">
+<section class="hero wrap" aria-labelledby="h-hero">
+<h1 id="h-hero"><span class="w">Edit</span> <span class="w">your</span> <span class="w">photos,</span> <span class="w">right</span> <span class="w">in</span> <span class="w">your</span> <span class="w">browser.</span></h1>
+<div class="fanbox" aria-hidden="true"><ul class="fan"><li><img src="/media/t07.webp" width="480" height="480" alt=""></li><li><img src="/media/t03.webp" width="480" height="480" alt=""></li><li><img src="/media/t11.webp" width="480" height="480" alt=""></li><li><img src="/media/t02.webp" width="480" height="480" alt=""></li><li><img src="/media/t08.webp" width="480" height="480" alt=""></li><li><img src="/media/t04.webp" width="480" height="480" alt=""></li><li><img src="/media/t01.webp" width="480" height="480" alt="" fetchpriority="high"></li></ul><span class="bubble blue b1">Heal</span><span class="bubble green b2">Warmth</span></div>
+<p class="sub">Simple Photo Editor is a free photo editor that runs in your browser. Crop, retouch and color grade without uploading a photo or creating an account.</p>
+<p class="actions"><a class="btn dark" href="/editor/">Open editor, free</a><a class="btn soft" href="/editor/?demo=coffee">Try a sample photo</a></p>
+</section>
+<section id="features" class="showcase wrap" aria-labelledby="h-features" data-reveal>
+<div><p class="eyebrow">On your device</p>
+<h2 id="h-features" data-words>Adjust, retouch, <em>&amp; grade your photos</em> right here.</h2>
+<p class="small">Sliders, healing tools and 209 filters share one editing history. Undo any step, or hold Compare to see the original.</p>
+<p class="actions"><a class="btn dark" href="/editor/">Start editing</a><a class="btn soft" href="#tools">See the tools</a></p></div>
+<div class="stairs" aria-hidden="true"><ul><li><img src="/media/t08.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t12.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t05.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t10.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t04.webp" width="480" height="480" alt="" loading="lazy"></li></ul><span class="bubble red b1">Filters</span><span class="bubble black b2">Masks</span></div>
+</section>
+<section id="compare" class="wrap" aria-labelledby="h-compare" data-reveal>
+<p class="eyebrow">Made in the editor</p>
+<h2 id="h-compare" data-words>See what a few sliders do.</h2>
+<div class="ba"><img src="/editor/sample.webp" width="820" height="548" alt="Espresso cup before editing" loading="lazy"><img class="after" src="/media/after.webp" width="820" height="548" alt="The same espresso cup after editing: brighter and warmer" loading="lazy"><span class="rule"></span><span class="tag l">Before</span><span class="tag r">After</span>
+<input type="range" min="0" max="100" value="50" aria-label="Before and after comparison position"></div>
+<div class="row between"><p class="small">Exposure +12, contrast +20, shadows +30, vibrance +35, warmth +18. Drag the photo to compare.</p>
+<p class="actions"><a class="btn soft" href="/editor/?demo=coffee">Edit this photo</a><button type="button" class="round" data-ba="100" aria-label="Show the original" hidden><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button><button type="button" class="round" data-ba="0" aria-label="Show the edit" hidden><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button></p></div>
+</section>
+<section class="formats" aria-labelledby="h-formats" data-reveal>
+<div class="wrap"><h2 id="h-formats" data-words>Opens what you <i>shoot.</i></h2>
+<p class="small">JPEG, PNG, WebP, TIFF and supported RAW files. RAW support varies by camera model, so try one of yours first.</p></div>
+<div class="marquee logos"><ul><li>JPEG</li><li>PNG</li><li>WebP</li><li>TIFF</li><li>ARW</li><li>CR2</li><li>CR3</li><li>DNG</li><li>NEF</li><li>ORF</li><li>RAF</li><li>RW2</li></ul><ul aria-hidden="true"><li>JPEG</li><li>PNG</li><li>WebP</li><li>TIFF</li><li>ARW</li><li>CR2</li><li>CR3</li><li>DNG</li><li>NEF</li><li>ORF</li><li>RAF</li><li>RW2</li></ul></div>
+</section>
+<section class="scrub deck" aria-labelledby="h-deck"><div class="pin">
+<ul class="cards" aria-hidden="true"><li><img src="/media/t09.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t05.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t02.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t11.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t01.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t03.webp" width="480" height="480" alt="" loading="lazy"></li><li class="note"><b>Where edits stay local</b><span>Your original file is never changed.</span></li></ul>
+<h2 id="h-deck" class="statement">Fixing one snapshot or grading a whole shoot, your photos stay <i>private</i> <svg class="i" aria-hidden="true"><use href="#i-lock"/></svg> <span>edited on your own device and never uploaded.</span></h2>
+<span class="bubble black b1" aria-hidden="true">Crop</span><span class="bubble blue b2" aria-hidden="true">Curves</span>
+</div></section>
+<section class="vision wrap" aria-labelledby="h-vision" data-reveal>
+<div><h2 id="h-vision" data-words>One editor for every kind of fix.</h2>
+<p class="small">Crop, adjust, shape tone curves, mix color, sharpen, mask and retouch without moving your photo between apps.</p>
+<p class="actions"><a class="btn soft" href="/editor/">Try it now</a></p>
+<ul class="chips" aria-label="Editing tools"><li><svg class="i" aria-hidden="true"><use href="#i-crop"/></svg><span class="vh">Crop</span></li><li><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg><span class="vh">Adjust</span></li><li><svg class="i" aria-hidden="true"><use href="#i-curve"/></svg><span class="vh">Tone curves</span></li><li><svg class="i" aria-hidden="true"><use href="#i-drop"/></svg><span class="vh">Color</span></li><li><svg class="i" aria-hidden="true"><use href="#i-detail"/></svg><span class="vh">Detail</span></li><li><svg class="i" aria-hidden="true"><use href="#i-mask"/></svg><span class="vh">Masks</span></li><li><svg class="i" aria-hidden="true"><use href="#i-heal"/></svg><span class="vh">Retouch</span></li><li><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg><span class="vh">Versions</span></li></ul></div>
+<div class="folder"><div class="tabs" role="tablist" aria-label="After editing" hidden><button type="button" role="tab" id="tab-lib" aria-controls="p-lib" aria-selected="false">Library</button><button type="button" role="tab" id="tab-exp" aria-controls="p-exp" aria-selected="true">Export</button></div>
+<div class="panel" id="p-lib"><h3>Library</h3><p class="small">Rate, flag and group photos into albums, stored in this browser.</p><ul class="six"><li><img src="/media/t01.webp" width="480" height="480" alt="Espresso cup, warm grade" loading="lazy"></li><li><img src="/media/t02.webp" width="480" height="480" alt="Cat, cool grade" loading="lazy"></li><li><img src="/media/t03.webp" width="480" height="480" alt="Photographer, blue duotone" loading="lazy"></li><li><img src="/media/t04.webp" width="480" height="480" alt="Rocket launch, vivid grade" loading="lazy"></li><li><img src="/media/t05.webp" width="480" height="480" alt="Cat, green duotone" loading="lazy"></li><li><img src="/media/t07.webp" width="480" height="480" alt="Deep space field" loading="lazy"></li></ul></div>
+<div class="panel" id="p-exp"><h3>Export</h3><p class="small">HDR, DNG and higher-precision options start from an 8-bit render and cannot recover sensor data.</p><ul class="six formats6"><li><b>JPEG</b><span>Small and shareable</span></li><li><b>PNG</b><span>Lossless</span></li><li><b>TIFF</b><span>For print work</span></li><li><b>PSD</b><span>Flat, one layer</span></li><li><b>WebP</b><span>If your browser can</span></li><li><b>AVIF</b><span>If your browser can</span></li></ul></div></div>
+</section>
+<section class="looks" aria-labelledby="h-looks" data-reveal>
+<div class="marquee wave" aria-hidden="true"><ul><li><img src="/media/t08.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t03.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t05.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t04.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t11.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t02.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t12.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t09.webp" width="480" height="480" alt="" loading="lazy"></li></ul><ul><li><img src="/media/t08.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t03.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t05.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t04.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t11.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t02.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t12.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t09.webp" width="480" height="480" alt="" loading="lazy"></li></ul></div>
+<div class="wrap center"><h2 id="h-looks" data-words>Find your look among 209 filters</h2>
+<p class="small">Preview on your own photo, then set how strong it should be.</p></div>
+<div class="marquee wave rev" aria-hidden="true"><ul><li><img src="/media/t01.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t07.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t10.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t06.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t03.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t12.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t04.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t05.webp" width="480" height="480" alt="" loading="lazy"></li></ul><ul><li><img src="/media/t01.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t07.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t10.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t06.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t03.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t12.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t04.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t05.webp" width="480" height="480" alt="" loading="lazy"></li></ul></div>
+</section>
+<section class="stories wrap" aria-labelledby="h-stories" data-reveal>
+<p class="eyebrow center">What you can <i>do</i></p>
+<h2 id="h-stories" class="center" data-words>Every photo has a better take</h2>
+<div class="masonry">
+<div class="col"><article class="tile white"><ul class="stack" aria-hidden="true"><li><img src="/media/t11.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t08.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t02.webp" width="480" height="480" alt="" loading="lazy"></li></ul><span class="bubble blue b1" aria-hidden="true">Heal</span><h3>Retouch and mask</h3><p>Heal, remove, clone and fill, or fix red eye and pet eye.</p><a class="btn line" href="/editor/">Retouch a photo</a></article>
+<article class="tile gray"><img src="/media/t10.webp" width="480" height="480" alt="Cat with a warm orange grade" loading="lazy"><h3>Apply a look, your way</h3><p>Pick a filter, then turn it up or down.</p><a class="btn line" href="/editor/?demo=coffee">Try on a sample</a></article></div>
+<div class="col offset"><article class="tile gray"><div class="art" aria-hidden="true"><svg viewBox="0 0 320 200"><circle class="a1" cx="160" cy="100" r="76"/><path class="a3" transform="rotate(0 160 100)" d="M160 30L220 66L180 82z"/><path class="a3" transform="rotate(60 160 100)" d="M160 30L220 66L180 82z"/><path class="a3" transform="rotate(120 160 100)" d="M160 30L220 66L180 82z"/><path class="a3" transform="rotate(180 160 100)" d="M160 30L220 66L180 82z"/><path class="a3" transform="rotate(240 160 100)" d="M160 30L220 66L180 82z"/><path class="a3" transform="rotate(300 160 100)" d="M160 30L220 66L180 82z"/><circle class="a2" cx="160" cy="100" r="22"/><path class="a5" d="M30 150h80M214 46h70"/></svg></div><h3>Your photos stay with you</h3><p>Editing runs in your browser. No upload, no account.</p><a class="btn line" href="#privacy">How privacy works</a></article>
+<article class="tile white"><div class="words" aria-hidden="true"><p>One history for</p><ul><li>Film grain</li><li>Color grading</li><li>Heal and clone</li><li>Tone curves</li><li>Masks</li></ul></div><h3>Undo anything</h3><p>Edits are non-destructive. Go back to the original at any point.</p></article></div>
+</div></section>
+<section id="tools" class="tools wrap" aria-labelledby="h-tools" data-reveal>
+<div><p class="eyebrow">Get a <i>closer</i> look</p><h2 id="h-tools" data-words>Tools for every shot.</h2>
+<p class="small">Real screens from the editor. Set output size and quality, and add an optional watermark when you export.</p><div class="arrows" data-for="shots"><button type="button" class="round" data-dir="-1" aria-label="Previous tool" hidden><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button><button type="button" class="round" data-dir="1" aria-label="Next tool" hidden><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button></div></div>
+<div><p class="end"><a class="btn accent" href="/editor/">Open all tools</a></p><ul class="track" id="shots" tabindex="0" aria-label="Editor screenshots"><li><img src="/media/editor.webp" width="1440" height="900" alt="The editor with an espresso photo open and the Adjust panel on the right" loading="lazy"><h3>Edit</h3></li><li><img src="/media/adjust.webp" width="1100" height="688" alt="Adjust panel with exposure, contrast, shadows, vibrance and warmth changed" loading="lazy"><h3>Adjust light</h3></li><li><img src="/media/retouch.webp" width="1100" height="688" alt="Retouch panel with the Heal tool, size and feather sliders" loading="lazy"><h3>Retouch</h3></li><li><img src="/media/export.webp" width="1100" height="688" alt="Export dialog listing file formats and a quality slider" loading="lazy"><h3>Export</h3></li></ul><div class="progress" aria-hidden="true"><span></span></div></div>
+</section>
+<div class="dockrow" aria-hidden="true"><ul class="dock"><li><svg class="i" aria-hidden="true"><use href="#i-crop"/></svg></li><li><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg></li><li><svg class="i" aria-hidden="true"><use href="#i-curve"/></svg></li><li><svg class="i" aria-hidden="true"><use href="#i-drop"/></svg></li><li><svg class="i" aria-hidden="true"><use href="#i-mask"/></svg></li><li><svg class="i" aria-hidden="true"><use href="#i-heal"/></svg></li><li><svg class="i" aria-hidden="true"><use href="#i-export"/></svg></li></ul></div>
+<section class="scrub mosaic" aria-labelledby="h-mosaic"><div class="pin"><h2 id="h-mosaic" class="vh">One photo, many directions</h2>
+<ul class="grid" aria-hidden="true"><li><img src="/media/t02.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t05.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t11.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t03.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t08.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t10.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t01.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t12.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t09.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t06.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t07.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t04.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t05.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t03.webp" width="480" height="480" alt="" loading="lazy"></li><li><img src="/media/t02.webp" width="480" height="480" alt="" loading="lazy"></li></ul>
+<figure class="big"><img src="/media/t04.webp" width="480" height="480" alt="Falcon 9 rocket on the launch pad at dusk with a vivid grade" loading="lazy"><figcaption><b>One photo, many directions</b><span>Source image by SpaceX, public domain</span></figcaption></figure>
+</div></section>
+<section class="price wrap" aria-labelledby="h-price" data-reveal>
+<div><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><h2 id="h-price" data-words>Free. All of it.</h2><p class="small">No plans to compare and no trial that runs out. Open the editor and start.</p></div>
+<ul class="plans"><li><span>Price</span><b>$0</b><small>No subscription</small></li><li class="hot"><span>Uploads</span><b>0</b><small>Photos stay on your device</small></li><li><span>Accounts</span><b>0</b><small>Nothing to sign up for</small></li></ul>
+</section>
+<div class="wrap" data-reveal><div class="band" aria-hidden="true"><div class="marquee"><ul><li>No uploads<img src="/media/t03.webp" width="480" height="480" alt="" loading="lazy"></li><li>No account<img src="/media/t08.webp" width="480" height="480" alt="" loading="lazy"></li><li>Private by design<img src="/media/t05.webp" width="480" height="480" alt="" loading="lazy"></li></ul><ul><li>No uploads<img src="/media/t03.webp" width="480" height="480" alt="" loading="lazy"></li><li>No account<img src="/media/t08.webp" width="480" height="480" alt="" loading="lazy"></li><li>Private by design<img src="/media/t05.webp" width="480" height="480" alt="" loading="lazy"></li></ul></div><ul class="drops"><li><svg class="i" aria-hidden="true"><use href="#i-mask"/></svg></li><li><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg></li><li><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg></li><li><svg class="i" aria-hidden="true"><use href="#i-drop"/></svg></li><li><svg class="i" aria-hidden="true"><use href="#i-detail"/></svg></li><li><svg class="i" aria-hidden="true"><use href="#i-crop"/></svg></li><li><svg class="i" aria-hidden="true"><use href="#i-heal"/></svg></li><li><svg class="i" aria-hidden="true"><use href="#i-curve"/></svg></li><li><svg class="i" aria-hidden="true"><use href="#i-export"/></svg></li></ul></div></div>
+<section id="privacy" class="duo wrap" aria-labelledby="h-privacy" data-reveal>
+<article class="feature crimson"><img src="/media/t09.webp" width="480" height="480" alt="" loading="lazy"><div><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><h2 id="h-privacy">Where do your photos go?</h2>
+<p>Nowhere. Editing runs locally and your original stays untouched. GitHub Pages serves the site and receives standard web requests. The editor includes no analytics or advertising scripts.</p><a class="btn white" href="/editor/">Edit privately</a></div></article>
+<article class="feature light"><img src="/media/t12.webp" width="480" height="480" alt="" loading="lazy"><div><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg><h2>Keep a copy of your library</h2>
+<p>Your photo, edits, library, fonts and preferences live in browser storage, visible to anyone with this browser profile. Clearing site data removes them, so back up from the Library menu.</p><a class="btn dark" href="#faq">Backup questions</a></div></article>
+</section>
+<section id="how" class="how wrap" aria-labelledby="h-how" data-reveal>
+<h2 id="h-how" data-words>How does it work?</h2>
+<ol><li><h3>Open a photo</h3><p>Choose a file or drop it onto the page.</p></li><li><h3>Edit it</h3><p>Your original stays as it was. Undo, or compare with the original at any point.</p></li><li><h3>Export a copy</h3><p>Pick a format and size, then save the new file to your device.</p></li></ol>
+</section>
+<section id="faq" class="faq wrap" aria-labelledby="h-faq" data-reveal>
+<h2 id="h-faq" data-words>Common questions</h2><div>
+<details><summary>Is Simple Photo Editor free?</summary><p>Yes. It is free to use, with no subscription and no account. You open the editor in a modern web browser and there is nothing to install.</p></details>
+<details><summary>Is my photo uploaded?</summary><p>No. Editing runs in your browser, on your own device, and the original file is never changed. The editor tries to save the last photo and its edits in this browser. On a shared device, use Close photo to clear that session and remove any separate library copies.</p></details>
+<details><summary>Do I need an account?</summary><p>No. There is no sign-up or login screen. You open the editor, choose a photo or drag one onto the page, and start editing. Because there is no account, nothing follows you to another computer or browser unless you export a backup and restore it there.</p></details>
+<details><summary>Which files can I open?</summary><p>The editor opens JPEG, PNG, WebP, TIFF and supported RAW files. You can drag a file onto the page or use the Open photo button. If a file will not open, it may be damaged or a variant the editor cannot decode, so try exporting it as JPEG or PNG first.</p></details>
+<details><summary>Does it open RAW files from my camera?</summary><p>It accepts RAW files with extensions such as ARW, CR2, CR3, DNG, NEF, ORF, RAF and RW2. Support can differ between camera models, even with the same extension, so try one of your own files before you depend on it. Keep the original RAW file as your master copy.</p></details>
+<details><summary>Which formats can I export?</summary><p>Choose JPEG, PNG, TIFF, flat PSD or a supported browser format such as WebP, AVIF or JPEG XL. The HDR, HDR JPEG, DNG and higher-precision TIFF options start from an 8-bit edit. They cannot recover original sensor data or extra dynamic range.</p></details>
+<details><summary>Where is my library stored?</summary><p>In this browser, on this device. The editor keeps your library local. Clearing your browsing data for this site, using a private window or running low on storage can remove it, so keep your original photos and export a backup of anything you cannot afford to lose.</p></details>
+<details><summary>Does it work on a phone?</summary><p>The editor has a phone layout with the tools along the bottom of the screen. Large photos and RAW files need a lot of memory, so an older phone may struggle with them. Try it with a typical photo from your camera roll before starting a long editing session.</p></details>
+<details><summary>How do I back up my library?</summary><p>Open Library and choose Backup library to download a ZIP file. To move to another computer or browser, open Library there and choose Restore backup. Each ZIP can hold up to 512 MB and 4,999 photos. For larger libraries, select a group of photos and choose Back up selection. Keep original files and exported copies separately. Save your current edit to the library before making a backup.</p></details>
+</div></section>
+</main>
+<footer><div class="wrap">
+<div><p class="slogan">Your browser, your photos.</p><p class="small">A free photo editor that keeps your work on your device.</p><p class="actions"><a class="round" href="https://github.com/lighteditor/lighteditor.github.io" aria-label="Source code on GitHub"><svg class="i" aria-hidden="true"><use href="#i-code"/></svg></a></p></div>
+<ul><li><a href="/editor/">Open editor</a></li><li><a href="/editor/?demo=coffee">Sample photo</a></li><li><a href="#features">Features</a></li><li><a href="#how">How it works</a></li></ul>
+<ul><li><a href="https://github.com/lighteditor/lighteditor.github.io">Source code</a></li><li><a href="https://github.com/lighteditor/lighteditor.github.io/issues">Report an issue</a></li><li><a href="/editor/third-party.txt">Third-party notices</a></li><li><a href="#main">Back to top</a></li></ul>
+<p class="credits">© <span id="year">2026</span> Simple Photo Editor. Updated <time datetime="2026-12-27">27 December 2026</time>. Built with LightCraft. Coffee photo by Rachel Michetti, courtesy of Pikolo Espresso Bar. Cat by Stefan van der Walt and camera by Lav Varshney (CC0). Rocket by SpaceX and deep field by NASA (public domain). Color treatments on this page are illustrations.</p>
+</div></footer>
+<script src="/site.js" defer></script>
+</body>
 </html>
